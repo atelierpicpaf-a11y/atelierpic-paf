@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import Image from 'next/image'
 import { Fee } from '@/components/brand/fee'
 import { Bobines } from '@/components/brand/bobines'
@@ -15,6 +16,9 @@ import { ActuList } from '@/components/actus/actu-card'
 import { ACTUS } from '@/content/actus'
 import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
+
+// Mots du texte d'accueil animés un par un (classe .hero-pop dans styles/globals.css)
+const HERO_MOTS = ['Ateliers', 'de', 'couture', 'et', 'de', 'punch', 'needle']
 
 export const metadata: Metadata = {
   title: "Ateliers créatifs à Poitiers · Couture, punch needle, journées et retraites",
@@ -69,7 +73,14 @@ export default async function HomePage() {
             <span className="slogan" style={{ fontSize:'clamp(36px,5.5vw,62px)' }}>Deviens toi aussi une magicienne&nbsp;!</span>
           </div>
           <p style={{ fontSize:'clamp(17px,1.4vw,20px)', maxWidth:620, margin:'0 auto 36px', lineHeight:1.55 }}>
-            Ateliers créatifs pour enfants dès 6 ans et adultes partout en Vienne et en Deux-Sèvres, journées créatives et retraites pour adultes à Fontaine-le-Comte.
+            <strong className="hero-pop" style={{ color:'var(--framboise)' }}>
+              {HERO_MOTS.map((m, i) => (
+                <Fragment key={i}>
+                  <span className="w" style={{ '--i': i } as React.CSSProperties}>{m}</span>
+                  {i < HERO_MOTS.length - 1 ? ' ' : ''}
+                </Fragment>
+              ))}
+            </strong> pour enfants dès 6 ans et adultes, partout en Vienne et en Deux-Sèvres. Journées créatives et retraites pour adultes à Fontaine-le-Comte.
           </p>
           <div style={{ display:'flex', gap:18, justifyContent:'center', flexWrap:'wrap' }}>
             <a href="/ateliers" className="cta-pill">Voir les ateliers</a>
