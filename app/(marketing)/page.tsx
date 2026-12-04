@@ -7,6 +7,7 @@ import { SectionTitle } from '@/components/sections/section-title'
 import { HomeEnfantsGrid } from '@/components/sections/home-enfants-grid'
 import { HomeNewsletter } from '@/components/sections/home-newsletter'
 import { KlarnaBadge } from '@/components/sections/klarna-badge'
+import { KlarnaMacaron, KlarnaMacaronMention } from '@/components/sections/klarna-macaron'
 import { AvisForm } from '@/components/sections/avis-form'
 import { CrossPromo } from '@/components/sections/cross-promo'
 import { DoodleHeart, DoodleFlower } from '@/components/brand/doodles'
@@ -82,10 +83,12 @@ export default async function HomePage() {
               ))}
             </strong> pour enfants dès 6 ans et adultes, partout en Vienne et en Deux-Sèvres. Journées créatives et retraites pour adultes à Fontaine-le-Comte.
           </p>
-          <div style={{ display:'flex', gap:18, justifyContent:'center', flexWrap:'wrap' }}>
+          <div className="klarna-ctas" style={{ display:'flex', gap:18, justifyContent:'center', flexWrap:'wrap' }}>
             <a href="/ateliers" className="cta-pill">Voir les ateliers</a>
             <a href="/ateliers-adultes/journees-creatives" className="cta-ghost">Réserver une session</a>
+            <KlarnaMacaron />
           </div>
+          <KlarnaMacaronMention />
           <div style={{ marginTop:56, display:'flex', gap:40, justifyContent:'center', flexWrap:'wrap' }}>
             {[{n:'+250',l:'petits créateurs'},{n:'86·79',l:'Vienne & Deux-Sèvres'},{n:'6 ans',l:'âge minimum'},{n:'100%',l:'fait main & magique'}].map((s,i) => (
               <div key={i} style={{ textAlign:'center' }}>
