@@ -42,6 +42,7 @@ export const punchNeedleCestQuoi: Article = {
           "et même **pic pic**, un surnom relevé par [Perles & Co](https://www.perlesandco.com/ressources/ft24771-broderie-laine-quel-materiel-pour-la-punch-needle.html). Forcément, chez Pic & Paf, on l'adore.",
         ] },
         { type: 'callout', emoji: '🧵', title: 'Bon à savoir', text: "Aux États-Unis, la « Russian punch needle » désigne un style précis : un punch needle très fin, travaillé avec un seul brin de fil à broder. Ce n'est pas un synonyme de punch needle en général." },
+        { type: 'products', title: 'Envie d’essayer ? Le coffret Pic & Paf pour te lancer', slugs: ['coffret-punch-needle'] },
       ],
     },
     {

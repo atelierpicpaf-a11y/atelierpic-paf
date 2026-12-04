@@ -3,8 +3,7 @@ import { stripe } from '@/lib/stripe/client'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { commandeSchema } from '@/lib/validators/commande'
 
-// Forfait livraison Mondial Relay Point Relais (centimes)
-const LIVRAISON_CENTIMES = 490
+import { fraisLivraison } from '@/lib/boutique/livraison'
 
 function normalizeUrl(raw: string | null | undefined): string | null {
   if (!raw) return null
@@ -92,7 +91,9 @@ export async function POST(req: Request) {
     }
 
     const sousTotal = lignes.reduce((s, l) => s + l.prixCentimes * l.quantite, 0)
-    const montantTotal = sousTotal + LIVRAISON_CENTIMES
+    // Livraison offerte dès 25 € d'articles (lib/boutique/livraison.ts)
+    const livraison = fraisLivraison(sousTotal)
+    const montantTotal = sousTotal + livraison
 
     // ── Créer la commande (statut en_attente_paiement) + lignes ──
     const numero = genNumero()
@@ -110,7 +111,7 @@ export async function POST(req: Request) {
         mondial_relay_cp: data.relais.cp,
         mondial_relay_ville: data.relais.ville,
         montant_total_centimes: montantTotal,
-        montant_livraison_centimes: LIVRAISON_CENTIMES,
+        montant_livraison_centimes: livraison,
         statut_paiement: 'en_attente',
         statut: 'en_attente_paiement',
         message: data.message || null,
@@ -153,15 +154,17 @@ export async function POST(req: Request) {
         },
       },
     }))
-    // Ligne livraison Mondial Relay
-    lineItems.push({
-      quantity: 1,
-      price_data: {
-        currency: 'eur' as const,
-        unit_amount: LIVRAISON_CENTIMES,
-        product_data: { name: 'Livraison Mondial Relay — Point Relais' },
-      },
-    })
+    // Ligne livraison Mondial Relay (absente quand elle est offerte)
+    if (livraison > 0) {
+      lineItems.push({
+        quantity: 1,
+        price_data: {
+          currency: 'eur' as const,
+          unit_amount: livraison,
+          product_data: { name: 'Livraison Mondial Relay, point relais' },
+        },
+      })
+    }
 
     const checkoutSession = await stripe.checkout.sessions.create({
       mode: 'payment',

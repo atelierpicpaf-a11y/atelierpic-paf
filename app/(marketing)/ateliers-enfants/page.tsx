@@ -9,6 +9,7 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { faqPageJsonLd, serviceJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld'
 import { createClient } from '@/lib/supabase/server'
 import { partsParis } from '@/lib/utils/date-paris'
+import { kitsSuggeres } from '@/lib/boutique/suggestions'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -38,6 +39,8 @@ export default async function AteliersEnfantsPage() {
     .eq('actif', true)
     .gte('date_atelier', nowIso)
     .order('date_atelier', { ascending: true })
+  const kits = await kitsSuggeres(null, 20).catch(() => [])
+  const prixKitMin = kits.length ? Math.min(...kits.map((k) => k.prixCentimes)) : undefined
   return (
     <div className="route-enter">
       <JsonLd
@@ -110,7 +113,7 @@ export default async function AteliersEnfantsPage() {
       </section>
 
       {/* « Noël approche… » jusqu'au 25 décembre au soir (heure de Paris), puis « Une idée cadeau ? » */}
-      <BonCadeauBand avantNoel={avantNoel()} ateliers={ateliers ?? []} />
+      <BonCadeauBand avantNoel={avantNoel()} ateliers={ateliers ?? []} prixKitMinCentimes={prixKitMin} />
 
       <EnfantsFilters ateliers={ateliers ?? []} />
 

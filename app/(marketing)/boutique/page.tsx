@@ -97,7 +97,7 @@ export default async function BoutiquePage() {
             <p style={{ fontSize: 18, lineHeight: 1.7, maxWidth: 620, margin: '0 auto', opacity: 0.85 }}>
               Mes coffrets créatifs DIY : tout le matériel réuni + un <strong style={{ color: 'var(--framboise)', fontWeight: 600 }}>tuto vidéo offert</strong> pour réaliser ton projet pas à pas. Tu reçois ton coffret en point relais, tu couds quand tu veux.
             </p>
-            <p style={{ marginTop: 18, fontSize: 14, opacity: 0.7 }}>📦 Livraison Mondial Relay · 💳 Paiement 3× sans frais Klarna</p>
+            <p style={{ marginTop: 18, fontSize: 14, opacity: 0.7 }}>📦 Livraison offerte dès 25 € · 💳 Paiement 3× sans frais Klarna</p>
           </AnimateOnScroll>
         </div>
       </section>
