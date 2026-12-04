@@ -14,6 +14,9 @@ export const reservationSchema = z
     ageEnfant: z.coerce.number().int().min(1).max(99).optional().or(z.literal('')),
     // 480 max : le message part dans les métadonnées Stripe, limitées à 500 caractères par valeur
     message: z.string().trim().max(480, 'Message trop long (480 caractères maximum)').optional().or(z.literal('')),
+    // Bon cadeau : l'atelier est payé pour quelqu'un d'autre (prenomEnfant = personne qui reçoit le cadeau)
+    cadeau: z.literal('1').optional().or(z.literal('')),
+    deLaPartDe: z.string().trim().max(60).optional().or(z.literal('')),
     // Duo journées créatives — 1 par défaut, 2 si venue en binôme (promo 150€ au lieu de 180€)
     nbPersonnes: z.coerce.number().int().min(1).max(2).optional(),
     prenom2: z.string().trim().max(80).optional().or(z.literal('')),
@@ -30,7 +33,10 @@ export const reservationSchema = z
       })
     }
     // Atelier enfant : l'âge de l'enfant est obligatoire
-    if (hasAtelier && (data.ageEnfant === '' || data.ageEnfant === undefined)) {
+    if (data.cadeau === '1' && (!data.prenomEnfant || data.prenomEnfant.trim().length < 2)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Prénom de la personne qui reçoit le cadeau requis', path: ['prenomEnfant'] })
+    }
+    if (hasAtelier && data.cadeau !== '1' && (data.ageEnfant === '' || data.ageEnfant === undefined)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Âge de l'enfant requis", path: ['ageEnfant'] })
     }
     // Si duo, on exige les noms de la 2e personne
