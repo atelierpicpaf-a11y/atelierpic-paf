@@ -212,6 +212,8 @@ export async function POST(req: Request) {
         heure: jh.heure,
         plusieursJours: jh.plusieursJours,
         message: messageEmail,
+        cadeau: metadata.cadeau === '1',
+        deLaPartDe: metadata.de_la_part_de || null,
       }
 
       try {

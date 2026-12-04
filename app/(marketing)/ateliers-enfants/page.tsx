@@ -4,9 +4,11 @@ import { Bobines } from '@/components/brand/bobines'
 import { SectionTitle } from '@/components/sections/section-title'
 import { FaqItem } from '@/components/sections/faq-item'
 import { EnfantsFilters } from '@/components/sections/enfants-filters'
+import { BonCadeauBand } from '@/components/sections/bon-cadeau-band'
 import { JsonLd } from '@/components/seo/json-ld'
 import { faqPageJsonLd, serviceJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld'
 import { createClient } from '@/lib/supabase/server'
+import { partsParis } from '@/lib/utils/date-paris'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -20,6 +22,12 @@ const FAQS = [
   { q:"Et si mon enfant n'a jamais cousu ?", r:'Parfait ! La plupart découvrent tout. On commence doucement, on prend le temps.' },
   { q:"Comment on s'inscrit ?", r:'Par mail, téléphone, ou en payant directement en ligne (paiement sécurisé Stripe).' },
 ]
+
+function avantNoel(): boolean {
+  const { ymd } = partsParis(new Date().toISOString())
+  const [, mois, jour] = ymd.split('-').map(Number)
+  return (mois === 11 && jour >= 15) || (mois === 12 && jour <= 25)
+}
 
 export default async function AteliersEnfantsPage() {
   const supabase = await createClient()
@@ -100,6 +108,9 @@ export default async function AteliersEnfantsPage() {
           </div>
         </div>
       </section>
+
+      {/* « Noël approche… » jusqu'au 25 décembre au soir (heure de Paris), puis « Une idée cadeau ? » */}
+      <BonCadeauBand avantNoel={avantNoel()} ateliers={ateliers ?? []} />
 
       <EnfantsFilters ateliers={ateliers ?? []} />
 

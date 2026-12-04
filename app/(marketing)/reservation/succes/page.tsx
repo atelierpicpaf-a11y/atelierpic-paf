@@ -7,16 +7,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function ReservationSuccesPage() {
+export default async function ReservationSuccesPage({ searchParams }: { searchParams: Promise<{ cadeau?: string }> }) {
+  const cadeau = (await searchParams).cadeau === '1'
   return (
     <section style={{ padding: '80px 0 100px', background: 'var(--creme)', minHeight: '60vh' }}>
       <div className="container" style={{ maxWidth: 680, textAlign: 'center' }}>
-        <div style={{ fontSize: 72, marginBottom: 20 }}>🎉</div>
+        <div style={{ fontSize: 72, marginBottom: 20 }}>{cadeau ? '🎁' : '🎉'}</div>
         <h1 className="sticker-title h-fredoka" style={{ fontSize: 'clamp(32px, 5vw, 52px)', marginBottom: 18 }}>
-          Merci, ta place est réservée !
+          {cadeau ? 'Merci, votre bon cadeau est commandé !' : 'Merci, ta place est réservée !'}
         </h1>
         <p style={{ fontSize: 18, lineHeight: 1.7, marginBottom: 28, opacity: 0.85 }}>
-          Ton paiement a bien été reçu. Tu vas recevoir un email de confirmation d&apos;ici quelques minutes avec tous les détails de ton atelier.
+          {cadeau
+            ? <>Votre paiement a bien été reçu et la place est réservée. Ludivine vous envoie le bon cadeau en PDF dans la journée, prêt à offrir.</>
+            : <>Ton paiement a bien été reçu. Tu vas recevoir un email de confirmation d&apos;ici quelques minutes avec tous les détails de ton atelier.</>}
         </p>
         <div style={{ background: 'var(--creme-pale)', border: '2px dashed rgba(200,54,92,.25)', borderRadius: 20, padding: 28, marginBottom: 32 }}>
           <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}>

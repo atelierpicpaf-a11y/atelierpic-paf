@@ -23,6 +23,9 @@ interface ReservationEmailData {
   adresse?: string | null
   /** Réponses rapides et mot du client (« Envie : Couture · Machine à la maison : Non · … »). */
   message?: string | null
+  /** Bon cadeau : l'atelier est offert à prenomEnfant, Ludivine envoie le PDF dans la journée. */
+  cadeau?: boolean
+  deLaPartDe?: string | null
 }
 
 function escapeHtml(t: string): string {
@@ -48,6 +51,7 @@ function euros(centimes: number): string {
 // ── Email client : confirmation de réservation ──
 // Texte voulu par Ludivine : elle se présente, puis donne l'adresse, le jour exact et l'heure exacte.
 export async function sendClientConfirmationEmail(data: ReservationEmailData) {
+  if (data.cadeau) return sendClientBonCadeauEmail(data)
   const participantLine = data.prenomEnfant
     ? `<p style="margin:10px 0 0;"><strong>👧 Enfant inscrit :</strong> ${escapeHtml(data.prenomEnfant)}${data.nomEnfant ? ' ' + escapeHtml(data.nomEnfant) : ''}${data.ageEnfant ? ` (${data.ageEnfant} ans)` : ''}</p>`
     : ''
@@ -100,10 +104,57 @@ export async function sendClientConfirmationEmail(data: ReservationEmailData) {
   })
 }
 
+// ── Email client : bon cadeau commandé (l'atelier est offert à quelqu'un d'autre) ──
+async function sendClientBonCadeauEmail(data: ReservationEmailData) {
+  const pour = escapeHtml(data.prenomEnfant || 'la personne qui le reçoit')
+  const html = `
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"></head>
+<body style="font-family:Arial,sans-serif;background:#FBF4E4;margin:0;padding:30px;color:#2A1313;">
+  <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(200,54,92,.15);">
+    <div style="background:#C8365C;padding:32px 28px;color:#FBF4E4;text-align:center;">
+      <h1 style="margin:0;font-size:28px;">Merci ${escapeHtml(data.prenom)} ! 🎁</h1>
+      <p style="margin:8px 0 0;opacity:.9;">Votre bon cadeau est commandé</p>
+    </div>
+    <div style="padding:28px;font-size:16px;line-height:1.6;">
+      <p style="margin:0 0 14px;">Bonjour ${escapeHtml(data.prenom)},</p>
+      <p style="margin:0 0 14px;">C'est Ludivine ! Merci pour ce joli cadeau. La place de <strong>${pour}</strong> est réservée : <strong>${escapeHtml(data.atelierTitre)}</strong>.</p>
+      <p style="margin:0;">Je vous envoie <strong>le bon cadeau en PDF dans la journée</strong>, prêt à offrir.</p>
+
+      <div style="background:#FFFAF0;border:2px dashed rgba(200,54,92,.25);border-radius:14px;padding:20px;margin:24px 0;">
+        <p style="margin:0 0 12px;"><strong>🎁 Pour :</strong> ${pour}${data.deLaPartDe ? `, de la part de ${escapeHtml(data.deLaPartDe)}` : ''}</p>
+        <p style="margin:0 0 12px;"><strong>📍 Adresse :</strong><br>${adresseHtml(data)}</p>
+        <p style="margin:0 0 12px;"><strong>📅 Jour :</strong> ${escapeHtml(data.jour ?? data.atelierDate)}</p>
+        ${data.heure ? `<p style="margin:0 0 12px;"><strong>🕐 Heure :</strong> ${escapeHtml(data.heure)}</p>` : ''}
+        <p style="margin:0;"><strong>💳 Montant payé :</strong> ${euros(data.montantCentimes)}</p>
+      </div>
+
+      <p style="margin:0 0 14px;">Si vous avez la moindre question, répondez simplement à cet e-mail ou appelez-moi au 06 21 07 35 36.</p>
+      <p style="margin-top:30px;">À très vite,<br>
+      <strong>Ludivine</strong><br>
+      L'atelier Pic &amp; Paf</p>
+    </div>
+    <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
+      atelierpicpaf@gmail.com · 06 21 07 35 36
+    </div>
+  </div>
+</body>
+</html>`
+
+  return resend.emails.send({
+    from: EMAIL_FROM,
+    to: data.email,
+    subject: `🎁 Votre bon cadeau est commandé : ${data.atelierTitre}`,
+    html,
+    replyTo: ADMIN_EMAIL,
+  })
+}
+
 // ── Email admin (Ludivine) : notification nouvelle réservation ──
 export async function sendAdminNotificationEmail(data: ReservationEmailData) {
   const participantLine = data.prenomEnfant
-    ? `<p><strong>Enfant inscrit :</strong> ${data.prenomEnfant}${data.nomEnfant ? ' ' + data.nomEnfant : ''}${data.ageEnfant ? ` (${data.ageEnfant} ans)` : ''}</p>`
+    ? `<p><strong>${data.cadeau ? 'Reçoit le cadeau' : 'Enfant inscrit'} :</strong> ${data.prenomEnfant}${data.nomEnfant ? ' ' + data.nomEnfant : ''}${data.ageEnfant ? ` (${data.ageEnfant} ans)` : ''}</p>`
     : ''
 
   const html = `
@@ -113,11 +164,15 @@ export async function sendAdminNotificationEmail(data: ReservationEmailData) {
 <body style="font-family:Arial,sans-serif;background:#FBF4E4;margin:0;padding:30px;color:#2A1313;">
   <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;">
     <div style="background:#C8365C;padding:24px 28px;color:#FBF4E4;">
-      <h1 style="margin:0;font-size:22px;">🎉 Nouvelle réservation !</h1>
+      <h1 style="margin:0;font-size:22px;">${data.cadeau ? '🎁 Bon cadeau commandé !' : '🎉 Nouvelle réservation !'}</h1>
       <p style="margin:6px 0 0;opacity:.9;font-size:14px;">${data.atelierTitre}</p>
     </div>
     <div style="padding:28px;">
-      <h2 style="margin:0 0 16px;font-size:18px;color:#C8365C;">Le parent</h2>
+      ${data.cadeau ? `<div style="margin:0 0 20px;padding:16px;background:#FFF2C9;border-radius:12px;">
+        <strong>À faire aujourd'hui : envoyer le bon cadeau en PDF à ${escapeHtml(data.email)}</strong><br>
+        Pour : ${escapeHtml(data.prenomEnfant || '')}${data.deLaPartDe ? `, de la part de ${escapeHtml(data.deLaPartDe)}` : ''}. La place est déjà réservée et payée.
+      </div>` : ''}
+      <h2 style="margin:0 0 16px;font-size:18px;color:#C8365C;">${data.cadeau ? 'Qui offre' : 'Le parent'}</h2>
       <p style="margin:6px 0;"><strong>Nom :</strong> ${data.prenom} ${data.nom}</p>
       <p style="margin:6px 0;"><strong>Email :</strong> <a href="mailto:${data.email}">${data.email}</a></p>
       ${data.telephone ? `<p style="margin:6px 0;"><strong>Téléphone :</strong> <a href="tel:${data.telephone}">${data.telephone}</a></p>` : ''}
@@ -142,7 +197,9 @@ export async function sendAdminNotificationEmail(data: ReservationEmailData) {
   return resend.emails.send({
     from: EMAIL_FROM,
     to: ADMIN_EMAIL,
-    subject: `🎉 Nouvelle résa : ${data.prenom} ${data.nom} · ${data.atelierTitre}`,
+    subject: data.cadeau
+      ? `🎁 Bon cadeau à envoyer : ${data.prenomEnfant || ''} · ${data.atelierTitre}`
+      : `🎉 Nouvelle résa : ${data.prenom} ${data.nom} · ${data.atelierTitre}`,
     html,
     replyTo: data.email,
   })

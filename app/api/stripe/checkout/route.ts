@@ -40,10 +40,16 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: 'Atelier complet' }, { status: 400 })
       }
 
-      itemName = atelier.titre
-      itemDescription = atelier.description || `Atelier couture enfant · ${atelier.ville}`
+      itemName = data.cadeau === '1' ? `Bon cadeau · ${atelier.titre}` : atelier.titre
+      itemDescription = data.cadeau === '1'
+        ? `Pour ${data.prenomEnfant} · bon cadeau en PDF envoyé par Ludivine dans la journée`
+        : atelier.description || `Atelier couture enfant · ${atelier.ville}`
       prixCentimes = atelier.prix_centimes
       metadataExtra.atelier_enfant_id = atelier.id
+      if (data.cadeau === '1') {
+        metadataExtra.cadeau = '1'
+        metadataExtra.de_la_part_de = data.deLaPartDe || ''
+      }
     } else if (data.sessionId) {
       const { data: session, error: fetchError } = await db
         .from('sessions')
@@ -162,7 +168,7 @@ export async function POST(req: Request) {
         age_enfant: data.ageEnfant ? String(data.ageEnfant) : '',
         message: data.message || '',
       },
-      success_url: `${siteUrl}/reservation/succes?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${siteUrl}/reservation/succes?session_id={CHECKOUT_SESSION_ID}${data.cadeau === '1' ? '&cadeau=1' : ''}`,
       cancel_url: `${siteUrl}/reservation/annule`,
     })
 
