@@ -21,6 +21,8 @@ interface ReservationEmailData {
   plusieursJours?: boolean
   /** Adresse exacte saisie dans l'admin (rue, salle). Vide = seulement la commune. */
   adresse?: string | null
+  /** Réponses rapides et mot du client (« Envie : Couture · Machine à la maison : Non · … »). */
+  message?: string | null
 }
 
 function escapeHtml(t: string): string {
@@ -124,6 +126,8 @@ export async function sendAdminNotificationEmail(data: ReservationEmailData) {
       <p style="margin:6px 0;"><strong>📅</strong> ${data.atelierDate}</p>
       <p style="margin:6px 0;"><strong>📍</strong> ${adresseHtml(data)}</p>
       ${participantLine}
+      ${data.message ? `<h2 style="margin:24px 0 12px;font-size:18px;color:#C8365C;">Ses réponses</h2>
+      <ul style="margin:0;padding-left:20px;">${data.message.split(' · ').map((l) => `<li style="margin:4px 0;">${escapeHtml(l)}</li>`).join('')}</ul>` : ''}
 
       <div style="margin-top:24px;padding:16px;background:#A8D5CC;border-radius:12px;text-align:center;">
         <strong style="font-size:20px;color:#1a4a42;">💳 ${euros(data.montantCentimes)} encaissé</strong>

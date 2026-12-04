@@ -44,6 +44,20 @@ function formatDateRangeFr(debut: string, fin: string | null): string {
   return `${d1.getDate()} ${mois[d1.getMonth()]} → ${d2.getDate()} ${mois[d2.getMonth()]}`
 }
 
+// Questions rapides des ateliers enfants : réponses envoyées dans le champ message (lu par Ludivine dans son e-mail).
+const QUESTIONS = [
+  { k: 'envie', label: 'Ce qui lui fait envie', titre: 'Envie', choix: ['Couture', 'Punch needle', 'Je ne sais pas encore'] },
+  { k: 'machine', label: 'Une machine à coudre à la maison ?', titre: 'Machine à la maison', choix: ['Oui', 'Non'] },
+  { k: 'niveau', label: 'A déjà cousu ?', titre: 'A déjà cousu', choix: ['Jamais', 'Un peu', 'Souvent'] },
+] as const
+type CleQuestion = (typeof QUESTIONS)[number]['k']
+
+const CHIP_S = (actif: boolean): React.CSSProperties => ({
+  fontSize: 14, fontWeight: 600, fontFamily: 'inherit', padding: '9px 15px', minHeight: 42, borderRadius: 999, cursor: 'pointer',
+  border: `2px solid ${actif ? 'var(--framboise)' : 'rgba(200,54,92,.25)'}`,
+  background: actif ? 'var(--framboise)' : 'var(--creme-pale)', color: actif ? '#fff' : 'var(--framboise)',
+})
+
 const DUO_PRICE_CENTIMES = 15000 // 150€ — promo duo journées créatives (doit matcher l'API checkout)
 
 export function ReservationForm(props: Props) {
@@ -56,6 +70,8 @@ export function ReservationForm(props: Props) {
   const [nomEnfant, setNomEnfant] = useState('')
   const [ageEnfant, setAgeEnfant] = useState('')
   const [message, setMessage] = useState('')
+  const [reponses, setReponses] = useState<Record<CleQuestion, string>>({ envie: '', machine: '', niveau: '' })
+  const [motOuvert, setMotOuvert] = useState(false)
   const [nbPersonnes, setNbPersonnes] = useState<1 | 2>(1)
   const [prenom2, setPrenom2] = useState('')
   const [nom2, setNom2] = useState('')
@@ -102,6 +118,12 @@ export function ReservationForm(props: Props) {
         email,
         telephone: telephone || '',
         message: message || '',
+      }
+      if (mode === 'atelier') {
+        // « Envie : Couture · Machine à la maison : Non · A déjà cousu : Un peu · Mot : … »
+        const parts = QUESTIONS.filter((q) => reponses[q.k]).map((q) => `${q.titre} : ${reponses[q.k]}`)
+        if (message.trim()) parts.push(`Mot : ${message.trim()}`)
+        body.message = parts.join(' · ')
       }
       if (mode === 'atelier') {
         body.atelierId = props.atelier.id
@@ -236,8 +258,8 @@ export function ReservationForm(props: Props) {
                   <input id="nomEnfant" type="text" value={nomEnfant} onChange={(e) => setNomEnfant(e.target.value)} style={INPUT_S} />
                 </div>
                 <div>
-                  <label style={LABEL_S} htmlFor="ageEnfant">Âge</label>
-                  <input id="ageEnfant" type="number" min={1} max={99} value={ageEnfant} onChange={(e) => setAgeEnfant(e.target.value)} style={INPUT_S} />
+                  <label style={LABEL_S} htmlFor="ageEnfant">Âge *</label>
+                  <input id="ageEnfant" type="number" inputMode="numeric" required min={1} max={99} value={ageEnfant} onChange={(e) => setAgeEnfant(e.target.value)} style={INPUT_S} />
                 </div>
               </div>
             </div>
@@ -329,10 +351,41 @@ export function ReservationForm(props: Props) {
             </div>
           )}
 
-          <div>
-            <label style={LABEL_S} htmlFor="message">Message (optionnel)</label>
-            <textarea id="message" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} style={{ ...INPUT_S, resize: 'vertical', fontFamily: 'inherit' }} />
-          </div>
+          {mode === 'atelier' ? (
+            <div style={{ border: '2px solid rgba(200,54,92,.25)', borderRadius: 18, padding: '14px 14px 6px', background: '#fff' }}>
+              {QUESTIONS.map((q) => (
+                <div key={q.k} style={{ marginBottom: 12 }}>
+                  <span style={LABEL_S} id={`q-${q.k}`}>{q.label}</span>
+                  <div role="group" aria-labelledby={`q-${q.k}`} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {q.choix.map((c) => {
+                      const actif = reponses[q.k] === c
+                      return (
+                        <button key={c} type="button" aria-pressed={actif} style={CHIP_S(actif)}
+                          onClick={() => setReponses((r) => ({ ...r, [q.k]: actif ? '' : c }))}>
+                          {c}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+              {motOuvert ? (
+                <div style={{ marginBottom: 10 }}>
+                  <label style={LABEL_S} htmlFor="message">Un mot pour Ludivine (facultatif)</label>
+                  <input id="message" type="text" maxLength={300} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Allergie, question, envie particulière…" style={INPUT_S} autoFocus />
+                </div>
+              ) : (
+                <button type="button" onClick={() => setMotOuvert(true)} style={{ background: 'none', border: 'none', padding: '4px 0 10px', color: 'var(--framboise)', fontWeight: 600, fontSize: 14, fontFamily: 'inherit', cursor: 'pointer' }}>
+                  + Un mot pour Ludivine (facultatif)
+                </button>
+              )}
+            </div>
+          ) : (
+            <div>
+              <label style={LABEL_S} htmlFor="message">Message (optionnel)</label>
+              <textarea id="message" rows={3} maxLength={400} value={message} onChange={(e) => setMessage(e.target.value)} style={{ ...INPUT_S, resize: 'vertical', fontFamily: 'inherit' }} />
+            </div>
+          )}
 
           {error && (
             <div role="alert" style={{ background: '#fee', border: '2px solid #fcc', color: '#a00', padding: '10px 14px', borderRadius: 12, fontSize: 14 }}>
