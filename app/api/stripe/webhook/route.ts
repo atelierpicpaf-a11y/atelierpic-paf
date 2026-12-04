@@ -75,6 +75,7 @@ export async function POST(req: Request) {
       let typeLabel = "l'atelier"
       let adresse: string | null = null
       let jh = jourEtHeureFr(null)
+      let messageEmail: string | null = (metadata.message || '').trim() || null
 
       if (atelierId) {
         // ── Atelier enfant ──
@@ -156,7 +157,8 @@ export async function POST(req: Request) {
         const messageDuo = nbPersonnes === 2 && (prenom2 || nom2)
           ? `[Duo] Accompagnante : ${prenom2} ${nom2}`.trim()
           : ''
-        const messageFinal = [messageDuo, messageClient].filter(Boolean).join(' — ') || null
+        const messageFinal = [messageDuo, messageClient].filter(Boolean).join(' · ') || null
+        messageEmail = messageFinal
 
         const { error: insertError } = await db.from('reservations').insert({
           atelier_enfant_id: null,
@@ -209,6 +211,7 @@ export async function POST(req: Request) {
         jour: jh.jour,
         heure: jh.heure,
         plusieursJours: jh.plusieursJours,
+        message: messageEmail,
       }
 
       try {
