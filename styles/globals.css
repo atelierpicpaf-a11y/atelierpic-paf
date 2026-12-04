@@ -651,3 +651,24 @@ a { color: inherit; text-decoration: none; }
   font-family: inherit; font-size: 14px; outline: none; width: 100%;
 }
 .input-admin:focus { border-color: var(--framboise); box-shadow: 0 0 0 3px rgba(200,54,92,.15); }
+
+/* ── Accueil : « Ateliers de couture et de punch needle », mots qui rebondissent puis une étoile ── */
+.hero-pop { position: relative; white-space: nowrap; }
+@media (max-width: 520px) { .hero-pop { white-space: normal; } }
+.hero-pop .w {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(12px) scale(.7);
+  animation: hero-pop .55s cubic-bezier(.3, 1.6, .5, 1) forwards;
+  animation-delay: calc(.35s + var(--i) * .11s);
+}
+/* L'étoile est dessinée en CSS : elle n'entre pas dans le texte lu par Google */
+.hero-pop::after {
+  content: '✨';
+  position: absolute; top: -16px; right: -18px; font-size: 20px; line-height: 1;
+  opacity: 0; transform: scale(.2) rotate(-30deg);
+  animation: hero-etoile 1s 1.25s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes hero-pop { to { opacity: 1; transform: none; } }
+@keyframes hero-etoile { 50% { opacity: 1; transform: scale(1.25) rotate(10deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
