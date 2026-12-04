@@ -4,6 +4,7 @@ import { stripe } from '@/lib/stripe/client'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { creneauFr, finDepuisDescription, jourEtHeureFr } from '@/lib/utils/date-paris'
 import { adresseParDefaut, ADRESSE_JOURNEES_RETRAITES } from '@/lib/data/lieux'
+import { kitsSuggeres } from '@/lib/boutique/suggestions'
 import { sendClientConfirmationEmail, sendAdminNotificationEmail, sendOrderConfirmationClient, sendOrderNotificationAdmin } from '@/lib/resend/emails'
 
 export const runtime = 'nodejs'
@@ -193,6 +194,10 @@ export async function POST(req: Request) {
           .eq('id', sessionDbId!)
       }
 
+      // Kits proposés dans l'e-mail de confirmation (jamais bloquant)
+      const envie = /Envie : ([^·]+)/.exec(metadata.message || '')?.[1]?.trim() ?? null
+      const kits = metadata.cadeau === '1' ? [] : await kitsSuggeres(envie).catch(() => [])
+
       // Envoyer les emails (ne fait pas échouer le webhook si ça plante)
       const emailPayload = {
         nom: metadata.nom || '',
@@ -213,6 +218,7 @@ export async function POST(req: Request) {
         plusieursJours: jh.plusieursJours,
         message: messageEmail,
         cadeau: metadata.cadeau === '1',
+        kits,
         deLaPartDe: metadata.de_la_part_de || null,
       }
 

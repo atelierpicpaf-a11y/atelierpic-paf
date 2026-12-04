@@ -26,6 +26,26 @@ interface ReservationEmailData {
   /** Bon cadeau : l'atelier est offert à prenomEnfant, Ludivine envoie le PDF dans la journée. */
   cadeau?: boolean
   deLaPartDe?: string | null
+  /** Kits proposés « pour prolonger l'atelier à la maison » (lib/boutique/suggestions.ts). */
+  kits?: { nom: string; url: string; image: string | null; prixCentimes: number }[]
+}
+
+/** Bloc « Prolongez l'atelier à la maison » : rien si aucun kit. */
+function kitsHtml(data: ReservationEmailData): string {
+  if (!data.kits?.length) return ''
+  const cartes = data.kits.map((k) => `
+        <td style="width:50%;padding:6px;vertical-align:top;">
+          <a href="${k.url}" style="display:block;text-decoration:none;color:#2A1313;background:#FFFAF0;border:2px solid #F5C5C5;border-radius:14px;overflow:hidden;">
+            ${k.image ? `<img src="${k.image}" alt="${escapeHtml(k.nom)}" width="240" style="display:block;width:100%;height:auto;border:0;">` : ''}
+            <span style="display:block;padding:10px 12px 12px;font-size:14px;line-height:1.4;"><strong>${escapeHtml(k.nom)}</strong><br><span style="color:#C8365C;font-weight:bold;">dès ${euros(k.prixCentimes)}</span></span>
+          </a>
+        </td>`).join('')
+  return `
+      <div style="margin:26px 0 6px;">
+        <p style="margin:0 0 4px;font-size:18px;font-weight:bold;color:#C8365C;">Prolongez l'atelier à la maison 🧵</p>
+        <p style="margin:0 0 10px;font-size:14px;color:#6b4a4a;">Mes kits avec tout le matériel et le tuto vidéo. Livraison offerte dès 25 €.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>${cartes}</tr></table>
+      </div>`
 }
 
 function escapeHtml(t: string): string {
@@ -87,6 +107,7 @@ export async function sendClientConfirmationEmail(data: ReservationEmailData) {
       <p style="margin-top:30px;">À très vite,<br>
       <strong>Ludivine</strong><br>
       L'atelier Pic &amp; Paf</p>
+      ${kitsHtml(data)}
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
       atelierpicpaf@gmail.com · 06 21 07 35 36
@@ -278,7 +299,7 @@ export async function sendOrderConfirmationClient(data: OrderEmailData) {
         ${lignesHtml(data.lignes)}
         <tr>
           <td style="padding:8px 0;opacity:.7;">Livraison Mondial Relay</td>
-          <td style="padding:8px 0;text-align:right;">${euros(data.montantLivraisonCentimes)}</td>
+          <td style="padding:8px 0;text-align:right;">${data.montantLivraisonCentimes > 0 ? euros(data.montantLivraisonCentimes) : 'Offerte'}</td>
         </tr>
         ${remiseHtml(data)}
         <tr>
@@ -333,7 +354,7 @@ export async function sendOrderNotificationAdmin(data: OrderEmailData) {
         ${lignesHtml(data.lignes)}
         <tr>
           <td style="padding:8px 0;opacity:.7;">Livraison</td>
-          <td style="padding:8px 0;text-align:right;">${euros(data.montantLivraisonCentimes)}</td>
+          <td style="padding:8px 0;text-align:right;">${data.montantLivraisonCentimes > 0 ? euros(data.montantLivraisonCentimes) : 'Offerte'}</td>
         </tr>
         ${remiseHtml(data)}
         <tr>

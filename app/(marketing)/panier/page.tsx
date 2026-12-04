@@ -4,8 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useCart } from '@/components/boutique/cart-context'
 import { MondialRelayPicker, type RelayPoint } from '@/components/boutique/mondial-relay-picker'
-
-const LIVRAISON_CENTIMES = 490
+import { fraisLivraison, resteAvantLivraisonOfferte } from '@/lib/boutique/livraison'
 
 function euros(centimes: number): string {
   return (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
@@ -18,7 +17,9 @@ export default function PanierPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const totalAvecLivraison = totalCentimes + (count > 0 ? LIVRAISON_CENTIMES : 0)
+  const livraison = count > 0 ? fraisLivraison(totalCentimes) : 0
+  const reste = resteAvantLivraisonOfferte(totalCentimes)
+  const totalAvecLivraison = totalCentimes + livraison
 
   function update(k: keyof typeof form, v: string) {
     setForm((f) => ({ ...f, [k]: v }))
@@ -144,10 +145,13 @@ export default function PanierPage() {
                   <span>Sous-total ({count} article{count > 1 ? 's' : ''})</span>
                   <span style={{ fontWeight: 600 }}>{euros(totalCentimes)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 14, fontSize: 15 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10, fontSize: 15 }}>
                   <span>Livraison Mondial Relay</span>
-                  <span style={{ fontWeight: 600 }}>{euros(LIVRAISON_CENTIMES)}</span>
+                  <span style={{ fontWeight: 600, color: livraison === 0 ? '#1a6b3a' : undefined }}>{livraison === 0 ? 'Offerte 🎉' : euros(livraison)}</span>
                 </div>
+                <p style={{ margin: '0 0 14px', fontSize: 13, lineHeight: 1.5, padding: '8px 12px', borderRadius: 12, background: reste > 0 ? '#fff2c9' : '#d6f2e3', color: reste > 0 ? '#7a5a00' : '#1a6b3a' }}>
+                  {reste > 0 ? <>Plus que <strong>{euros(reste)}</strong> pour la livraison offerte (dès 25&nbsp;€)</> : <>Livraison offerte dès 25&nbsp;€ : c&apos;est le cas !</>}
+                </p>
                 <div style={{ borderTop: '1px dashed rgba(200,54,92,.3)', paddingTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
                   <span className="h-fredoka" style={{ fontSize: 18, color: 'var(--framboise)' }}>Total</span>
                   <span className="h-fredoka" style={{ fontSize: 26, color: 'var(--framboise)' }}>{euros(totalAvecLivraison)}</span>

@@ -153,7 +153,7 @@ export function ProductDetailClient({
         )}
 
         <p style={{ marginTop: 18, fontSize: 13, opacity: 0.65, lineHeight: 1.6 }}>
-          📦 Livraison Mondial Relay 4,90 € · 💳 Paiement carte ou 3× sans frais Klarna
+          📦 Livraison Mondial Relay 4,90 €, offerte dès 25 € · 💳 Paiement carte ou 3× sans frais Klarna
         </p>
       </div>
     </div>

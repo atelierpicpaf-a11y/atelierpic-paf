@@ -27,7 +27,7 @@ function libelle(a: Atelier): string {
   return `${a.titre} · ${creneauFr(a.date_atelier, finDepuisDescription(a.date_atelier, a.description))}`
 }
 
-export function BonCadeauBand({ avantNoel, ateliers }: { avantNoel: boolean; ateliers: Atelier[] }) {
+export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { avantNoel: boolean; ateliers: Atelier[]; prixKitMinCentimes?: number }) {
   const choix = ateliers.filter((a) => a.date_atelier)
   const [atelierId, setAtelierId] = useState('')
   const [pour, setPour] = useState('')
@@ -80,6 +80,12 @@ export function BonCadeauBand({ avantNoel, ateliers }: { avantNoel: boolean; ate
                 <li>Vous choisissez l&apos;atelier, sa date et son horaire</li>
                 <li>Bon cadeau en PDF personnalisé, envoyé par Ludivine dans la journée</li>
               </ul>
+              {prixKitMinCentimes ? (
+                <p style={{ margin: '14px 0 0', fontSize: 15 }}>
+                  Ou un kit à fabriquer chez soi, dès {(prixKitMinCentimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })} :{' '}
+                  <a href="/boutique" style={{ color: '#fff', fontWeight: 700, textUnderlineOffset: 3 }}>voir les kits →</a>
+                </p>
+              ) : null}
               <div style={{ display: 'grid', placeItems: 'center', padding: '14px 0 6px' }}>
                 <div className="bon-cadeau-carte" aria-label="Aperçu du bon cadeau">
                   <span className="bon-cadeau-ruban" aria-hidden="true" />
