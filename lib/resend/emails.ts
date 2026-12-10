@@ -310,7 +310,6 @@ export async function sendOrderConfirmationClient(data: OrderEmailData) {
 
       ${relaisHtml(data)}
 
-      <p>Chaque coffret est livré avec son tuto vidéo. Une question ? Réponds simplement à cet email.</p>
       <p style="margin-top:30px;">À très vite,<br>
       <strong>Ludivine</strong><br>
       L'atelier Pic &amp; Paf</p>
