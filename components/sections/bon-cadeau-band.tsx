@@ -171,7 +171,7 @@ export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { ava
                   <button type="submit" disabled={statut === 'envoi'} className="cta-pill" style={{ width: '100%', justifyContent: 'center', opacity: statut === 'envoi' ? 0.7 : 1 }}>
                     {statut === 'envoi' ? 'Redirection vers le paiement…' : `Offrir et payer ${total} 🎁`}
                   </button>
-                  <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b4a4a', textAlign: 'center' }}>Paiement sécurisé par Stripe · Carte bancaire ou paiement en 3× avec Klarna. {bons.length > 1 ? 'Un bon cadeau en PDF par atelier, envoyé dans la journée.' : 'Le bon cadeau en PDF vous est envoyé dans la journée.'}</p>
+                  <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b4a4a', textAlign: 'center' }}>Paiement sécurisé par Stripe · Carte bancaire ou paiement en 3× avec Klarna. {bons.length > 1 ? 'Un bon cadeau en PDF par atelier, envoyé dans la journée.' : 'Le bon cadeau en PDF vous est envoyé dans la journée.'} Vous recevrez aussi les prochaines dates et nouveautés de Ludivine (désinscription en 1 clic).</p>
               </>
             </form>
           </div>

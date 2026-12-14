@@ -1,7 +1,9 @@
 import { resend, EMAIL_FROM, ADMIN_EMAIL } from './client'
 import { normaliserLieu } from '@/lib/data/lieux'
+import { lienDesinscription } from '@/lib/newsletter/abonnement'
+import { COUPS_DE_COEUR } from '@/content/coups-de-coeur'
 
-interface ReservationEmailData {
+export interface ReservationEmailData {
   nom: string
   prenom: string
   email: string
@@ -30,30 +32,48 @@ interface ReservationEmailData {
   kits?: { nom: string; url: string; image: string | null; prixCentimes: number }[]
 }
 
-/** Bloc « Prolongez l'atelier à la maison » : rien si aucun kit. */
-function kitsHtml(data: ReservationEmailData): string {
+/** Bloc « Les kits de Ludivine » en bas des e-mails clients : rien si aucun kit. */
+export function kitsHtml(data: ReservationEmailData): string {
+  return kitsSeulsHtml(data) + coupsDeCoeurHtml()
+}
+
+/** Bloc « Les coups de cœur de Ludivine » : renvoie vers la page du site (jamais de lien Amazon dans un e-mail). Rien tant que la liste est vide. */
+export function coupsDeCoeurHtml(): string {
+  if (COUPS_DE_COEUR.length === 0) return ''
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || 'https://atelierpicpaf.fr').replace(/\/+$/, '')
+  const noms = COUPS_DE_COEUR.slice(0, 3).map((c) => `<li style="margin:3px 0;">${escapeHtml(c.nom)}</li>`).join('')
+  return `
+      <div style="margin:22px 0 6px;background:#FFFAF0;border:2px solid #F5C5C5;border-radius:16px;padding:18px 20px;">
+        <p style="margin:0 0 4px;font-size:18px;font-weight:bold;color:#C8365C;">Les coups de cœur de Ludivine 💛</p>
+        <p style="margin:0 0 8px;font-size:15px;color:#4a2b2b;">Voici ce que je conseille pour s'équiper à la maison : le matériel que j'utilise à l'atelier, testé et approuvé.</p>
+        <ul style="margin:0 0 14px;padding-left:20px;font-size:15px;">${noms}</ul>
+        <a href="${site}/coups-de-coeur" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;">Voir mes coups de cœur →</a>
+      </div>`
+}
+
+function kitsSeulsHtml(data: ReservationEmailData): string {
   if (!data.kits?.length) return ''
   const cartes = data.kits.map((k) => `
         <td style="width:50%;padding:6px;vertical-align:top;">
           <a href="${k.url}" style="display:block;text-decoration:none;color:#2A1313;background:#FFFAF0;border:2px solid #F5C5C5;border-radius:14px;overflow:hidden;">
             ${k.image ? `<img src="${k.image}" alt="${escapeHtml(k.nom)}" width="240" style="display:block;width:100%;height:auto;border:0;">` : ''}
-            <span style="display:block;padding:10px 12px 12px;font-size:14px;line-height:1.4;"><strong>${escapeHtml(k.nom)}</strong><br><span style="color:#C8365C;font-weight:bold;">dès ${euros(k.prixCentimes)}</span></span>
+            <span style="display:block;padding:10px 12px 12px;font-size:14px;line-height:1.4;"><strong>${escapeHtml(k.nom)}</strong><br><span style="color:#C8365C;font-weight:bold;">dès ${euros(k.prixCentimes)} · Voir le kit →</span></span>
           </a>
         </td>`).join('')
   return `
       <div style="margin:26px 0 6px;">
-        <p style="margin:0 0 4px;font-size:18px;font-weight:bold;color:#C8365C;">Prolongez l'atelier à la maison 🧵</p>
-        <p style="margin:0 0 10px;font-size:14px;color:#6b4a4a;">Mes kits avec tout le matériel et le tuto vidéo. Livraison offerte dès 25 €.</p>
+        <p style="margin:0 0 4px;font-size:18px;font-weight:bold;color:#C8365C;">Les kits de Ludivine 🧵</p>
+        <p style="margin:0 0 10px;font-size:15px;color:#4a2b2b;">Voici ce que je conseille pour continuer à créer à la maison : tout le matériel est dans la boîte, avec mon tuto vidéo pas à pas. Livraison offerte dès 25 €.</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>${cartes}</tr></table>
       </div>`
 }
 
-function escapeHtml(t: string): string {
+export function escapeHtml(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /** Adresse + commune, et lien carte quand l'adresse exacte est connue. */
-function adresseHtml(data: ReservationEmailData): string {
+export function adresseHtml(data: ReservationEmailData): string {
   const adresse = (data.adresse ?? '').trim()
   const lieu = (data.atelierLieu ?? '').trim()
   if (!adresse) return escapeHtml(lieu || 'Lieu à confirmer')
@@ -64,7 +84,16 @@ function adresseHtml(data: ReservationEmailData): string {
   return `${escapeHtml(complet)}<br><a href="${carte}" style="color:#C8365C;font-size:14px;">Voir sur la carte</a>`
 }
 
-function euros(centimes: number): string {
+/** Ligne de désinscription en pied des e-mails clients (newsletter). */
+export function desinscriptionHtml(email: string): string {
+  try {
+    return `<br><a href="${lienDesinscription(email)}" style="color:#aaa;font-size:11px;">Ne plus recevoir les nouveautés de Ludivine</a>`
+  } catch {
+    return ''
+  }
+}
+
+export function euros(centimes: number): string {
   return (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
 }
 
@@ -110,7 +139,7 @@ export async function sendClientConfirmationEmail(data: ReservationEmailData) {
       ${kitsHtml(data)}
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(data.email)}
     </div>
   </div>
 </body>
@@ -155,9 +184,10 @@ async function sendClientBonCadeauEmail(data: ReservationEmailData) {
       <p style="margin-top:30px;">À très vite,<br>
       <strong>Ludivine</strong><br>
       L'atelier Pic &amp; Paf</p>
+      ${coupsDeCoeurHtml()}
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(data.email)}
     </div>
   </div>
 </body>
@@ -254,9 +284,9 @@ interface MultiEmailData {
   kits?: ReservationEmailData['kits']
 }
 
-const PIED = `
+const pied = (email: string) => `
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(email)}
     </div>`
 
 function enfantTxt(l: MultiLigneEmail): string {
@@ -301,7 +331,7 @@ export async function sendClientMultiEmail(data: MultiEmailData) {
       <strong>Ludivine</strong><br>
       L'atelier Pic &amp; Paf</p>
       ${data.cadeau ? '' : kitsHtml({ kits: data.kits } as ReservationEmailData)}
-    </div>${PIED}
+    </div>${pied(data.email)}
   </div>
 </body>
 </html>`
@@ -455,9 +485,10 @@ export async function sendOrderConfirmationClient(data: OrderEmailData) {
       <p style="margin-top:30px;">À très vite,<br>
       <strong>Ludivine</strong><br>
       L'atelier Pic &amp; Paf</p>
+      ${coupsDeCoeurHtml()}
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(data.email)}
     </div>
   </div>
 </body>

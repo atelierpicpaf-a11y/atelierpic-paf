@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { creneauFr, finDepuisDescription, jourEtHeureFr } from '@/lib/utils/date-paris'
 import { adresseParDefaut, ADRESSE_JOURNEES_RETRAITES } from '@/lib/data/lieux'
 import { kitsSuggeres } from '@/lib/boutique/suggestions'
+import { abonnerClient } from '@/lib/newsletter/abonnement'
 import { sendClientConfirmationEmail, sendAdminNotificationEmail, sendOrderConfirmationClient, sendOrderNotificationAdmin, sendClientMultiEmail, sendAdminMultiEmail, type MultiLigneEmail } from '@/lib/resend/emails'
 
 export const runtime = 'nodejs'
@@ -115,7 +116,8 @@ export async function POST(req: Request) {
           prenom_participant: metadata.prenom_enfant || null,
           nom_participant: metadata.nom_enfant || null,
           age_participant: Number.isFinite(ageEnfant) ? ageEnfant : null,
-          message: metadata.message || null,
+          // Bon cadeau marqué : pas d'e-mails de suivi (rappel, merci) à celui qui offre
+          message: [metadata.cadeau === '1' ? `[Bon cadeau${metadata.de_la_part_de ? ` de la part de ${metadata.de_la_part_de}` : ''}]` : '', metadata.message || ''].filter(Boolean).join(' · ') || null,
           regime_alimentaire: null,
           stripe_session_id: session.id,
           stripe_payment_intent_id: (session.payment_intent as string | null) ?? null,
@@ -198,6 +200,9 @@ export async function POST(req: Request) {
           .update({ places_reservees: newPlacesReservees, statut: newStatut })
           .eq('id', sessionDbId!)
       }
+
+      // Newsletter : le client est inscrit (désinscription en 1 clic dans chaque e-mail)
+      await abonnerClient(email, `${metadata.prenom || ''} ${metadata.nom || ''}`)
 
       // Kits proposés dans l'e-mail de confirmation (jamais bloquant)
       const envie = /Envie : ([^·]+)/.exec(metadata.message || '')?.[1]?.trim() ?? null
@@ -282,6 +287,8 @@ async function handleBoutiqueOrder(session: Stripe.Checkout.Session, commandeId:
       await db.rpc('decrementer_stock', { p_variante_id: l.variante_id, p_qty: l.quantite })
     }
   }
+
+  await abonnerClient(commande.email, `${commande.prenom} ${commande.nom}`)
 
   // Emails (ne fait pas échouer le webhook si ça plante)
   try {
@@ -405,6 +412,7 @@ async function handleMultiAteliers(session: Stripe.Checkout.Session, metadata: S
     }
   }
 
+  await abonnerClient(email, `${metadata.prenom || ''} ${metadata.nom || ''}`)
   const envie = lignes.map((l) => /Envie : ([^·]+)/.exec(l.m)?.[1]?.trim()).find(Boolean) ?? null
   const kits = cadeau ? [] : await kitsSuggeres(envie).catch(() => [])
   const payload = {

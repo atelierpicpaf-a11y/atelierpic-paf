@@ -4,6 +4,7 @@ import { CANTONS } from '@/content/cantons'
 import { ARTICLES } from '@/content/articles'
 import { ACTUS } from '@/content/actus'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { COUPS_DE_COEUR } from '@/content/coups-de-coeur'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = 'https://atelierpicpaf.fr'
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/retraite-creative-entre-filles`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${base}/weekend-bien-etre-couture-poitiers`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
     { url: `${base}/boutique`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    ...(COUPS_DE_COEUR.length ? [{ url: `${base}/coups-de-coeur`, lastModified: now, changeFrequency: 'monthly' as const, priority: 0.6 }] : []),
     { url: `${base}/a-propos`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${base}/contact`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${base}/mentions-legales`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
