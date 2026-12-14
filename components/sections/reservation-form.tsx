@@ -417,7 +417,7 @@ function ReservationSessionForm(props: Props) {
             {loading ? 'Redirection vers le paiement…' : `Payer ${prix} →`}
           </button>
           <p style={{ margin: 0, fontSize: 12, textAlign: 'center', opacity: 0.65 }}>
-            Paiement sécurisé par Stripe · Carte bancaire ou paiement en 3× avec Klarna.
+            Paiement sécurisé par Stripe · Carte bancaire ou paiement en 3× avec Klarna. Vous recevrez aussi les prochaines dates et nouveautés de Ludivine (désinscription en 1 clic).
           </p>
         </form>
       </div>

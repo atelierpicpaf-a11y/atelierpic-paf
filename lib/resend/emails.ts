@@ -1,7 +1,8 @@
 import { resend, EMAIL_FROM, ADMIN_EMAIL } from './client'
 import { normaliserLieu } from '@/lib/data/lieux'
+import { lienDesinscription } from '@/lib/newsletter/abonnement'
 
-interface ReservationEmailData {
+export interface ReservationEmailData {
   nom: string
   prenom: string
   email: string
@@ -30,8 +31,8 @@ interface ReservationEmailData {
   kits?: { nom: string; url: string; image: string | null; prixCentimes: number }[]
 }
 
-/** Bloc « Prolongez l'atelier à la maison » : rien si aucun kit. */
-function kitsHtml(data: ReservationEmailData): string {
+/** Bloc « Les kits de Ludivine » en bas des e-mails clients : rien si aucun kit. */
+export function kitsHtml(data: ReservationEmailData): string {
   if (!data.kits?.length) return ''
   const cartes = data.kits.map((k) => `
         <td style="width:50%;padding:6px;vertical-align:top;">
@@ -42,18 +43,18 @@ function kitsHtml(data: ReservationEmailData): string {
         </td>`).join('')
   return `
       <div style="margin:26px 0 6px;">
-        <p style="margin:0 0 4px;font-size:18px;font-weight:bold;color:#C8365C;">Prolongez l'atelier à la maison 🧵</p>
-        <p style="margin:0 0 10px;font-size:14px;color:#6b4a4a;">Mes kits avec tout le matériel et le tuto vidéo. Livraison offerte dès 25 €.</p>
+        <p style="margin:0 0 4px;font-size:18px;font-weight:bold;color:#C8365C;">Les kits de Ludivine 🧵</p>
+        <p style="margin:0 0 10px;font-size:14px;color:#6b4a4a;">Pour continuer à créer à la maison : tout le matériel et le tuto vidéo. Livraison offerte dès 25 €.</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;"><tr>${cartes}</tr></table>
       </div>`
 }
 
-function escapeHtml(t: string): string {
+export function escapeHtml(t: string): string {
   return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 /** Adresse + commune, et lien carte quand l'adresse exacte est connue. */
-function adresseHtml(data: ReservationEmailData): string {
+export function adresseHtml(data: ReservationEmailData): string {
   const adresse = (data.adresse ?? '').trim()
   const lieu = (data.atelierLieu ?? '').trim()
   if (!adresse) return escapeHtml(lieu || 'Lieu à confirmer')
@@ -64,7 +65,16 @@ function adresseHtml(data: ReservationEmailData): string {
   return `${escapeHtml(complet)}<br><a href="${carte}" style="color:#C8365C;font-size:14px;">Voir sur la carte</a>`
 }
 
-function euros(centimes: number): string {
+/** Ligne de désinscription en pied des e-mails clients (newsletter). */
+export function desinscriptionHtml(email: string): string {
+  try {
+    return `<br><a href="${lienDesinscription(email)}" style="color:#aaa;font-size:11px;">Ne plus recevoir les nouveautés de Ludivine</a>`
+  } catch {
+    return ''
+  }
+}
+
+export function euros(centimes: number): string {
   return (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
 }
 
@@ -110,7 +120,7 @@ export async function sendClientConfirmationEmail(data: ReservationEmailData) {
       ${kitsHtml(data)}
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(data.email)}
     </div>
   </div>
 </body>
@@ -157,7 +167,7 @@ async function sendClientBonCadeauEmail(data: ReservationEmailData) {
       L'atelier Pic &amp; Paf</p>
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(data.email)}
     </div>
   </div>
 </body>
@@ -254,9 +264,9 @@ interface MultiEmailData {
   kits?: ReservationEmailData['kits']
 }
 
-const PIED = `
+const pied = (email: string) => `
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(email)}
     </div>`
 
 function enfantTxt(l: MultiLigneEmail): string {
@@ -301,7 +311,7 @@ export async function sendClientMultiEmail(data: MultiEmailData) {
       <strong>Ludivine</strong><br>
       L'atelier Pic &amp; Paf</p>
       ${data.cadeau ? '' : kitsHtml({ kits: data.kits } as ReservationEmailData)}
-    </div>${PIED}
+    </div>${pied(data.email)}
   </div>
 </body>
 </html>`
@@ -457,7 +467,7 @@ export async function sendOrderConfirmationClient(data: OrderEmailData) {
       L'atelier Pic &amp; Paf</p>
     </div>
     <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
-      atelierpicpaf@gmail.com · 06 21 07 35 36
+      atelierpicpaf@gmail.com · 06 21 07 35 36${desinscriptionHtml(data.email)}
     </div>
   </div>
 </body>

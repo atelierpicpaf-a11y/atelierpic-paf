@@ -163,7 +163,7 @@ export default function PanierPage() {
                   {loading ? 'Redirection…' : 'Payer ma commande →'}
                 </button>
                 <p style={{ fontSize: 12, opacity: 0.65, textAlign: 'center', marginTop: 12, lineHeight: 1.5 }}>
-                  Paiement sécurisé Stripe · carte ou 3× sans frais Klarna
+                  Paiement sécurisé Stripe · carte ou 3× sans frais Klarna · Vous recevrez aussi les prochaines dates et nouveautés de Ludivine (désinscription en 1 clic).
                 </p>
                 <Link href="/boutique" style={{ display: 'block', textAlign: 'center', marginTop: 14, fontSize: 14, color: 'var(--framboise)', textDecoration: 'none' }}>← Continuer mes achats</Link>
               </div>
