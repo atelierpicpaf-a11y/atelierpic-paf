@@ -12,6 +12,7 @@ import { ActuList, frDateActu } from '@/components/actus/actu-card'
 import { InstagramLinks } from '@/components/actus/instagram-links'
 import { CrossPromo } from '@/components/sections/cross-promo'
 import { DoodleScissors, DoodleSpool, DoodleFlower, DoodleNeedle, StitchDivider } from '@/components/brand/doodles'
+import { FacebookPost } from '@/components/actus/facebook-post'
 
 const SITE = 'https://atelierpicpaf.fr'
 
@@ -200,6 +201,7 @@ export default async function ActuPage({ params }: { params: Promise<{ slug: str
                   <InstagramLinks reelUrl={a.video.instagramUrl} />
                 </>
               )}
+              {s.facebookPost && <FacebookPost permalink={s.facebookPost.permalink} auteur={s.facebookPost.auteur} />}
               {i < a.sections.length - 1 && <StitchDivider motif={(['spool', 'flower', 'heart', 'scissors'] as const)[i % 4]} style={{ margin: '14px 0 34px' }} />}
             </div>
           ))}
