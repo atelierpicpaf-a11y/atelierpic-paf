@@ -105,6 +105,7 @@ export const punchNeedleCestQuoi: Article = {
         ] },
         { type: 'p', text: "Un kit est souvent le meilleur point de départ : l'aiguille, la laine et la toile y sont déjà accordées, ce qui évite l'erreur la plus fréquente des débutants. Notre coffret réunit l'aiguille magique, l'enfile-aiguille, la laine, le tambour, la colle, les pinceaux et le tutoriel." },
         { type: 'products', title: 'Le coffret Pic & Paf pour te lancer', slugs: ['coffret-punch-needle'] },
+        { type: 'p', text: "Tu préfères t'équiper pièce par pièce ? L'aiguille réglable, les tambours et la laine que je conseille sont réunis sur la page [Les coups de cœur de Ludivine](/coups-de-coeur)." },
       ],
     },
     {
