@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import type { AtelierEnfantRow, Session } from '@/types/supabase'
+import { ReservationAteliersForm } from './reservation-ateliers-form'
 
 type AtelierMode = { mode: 'atelier'; atelier: AtelierEnfantRow }
 type SessionMode = { mode: 'session'; session: Session; prixCentimes: number }
@@ -60,7 +61,13 @@ const CHIP_S = (actif: boolean): React.CSSProperties => ({
 
 const DUO_PRICE_CENTIMES = 15000 // 150€ — promo duo journées créatives (doit matcher l'API checkout)
 
+/** Ateliers enfants : une ou plusieurs dates en un paiement. Journées et retraites : formulaire historique. */
 export function ReservationForm(props: Props) {
+  if (props.mode === 'atelier') return <ReservationAteliersForm atelier={props.atelier} onClose={props.onClose} />
+  return <ReservationSessionForm {...props} />
+}
+
+function ReservationSessionForm(props: Props) {
   const { mode, onClose } = props
   const [nom, setNom] = useState('')
   const [prenom, setPrenom] = useState('')

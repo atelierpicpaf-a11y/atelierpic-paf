@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import type { AtelierEnfantRow } from '@/types/supabase'
 import { creneauFr, finDepuisDescription, jourFr, heureFr } from '@/lib/utils/date-paris'
+import { MAX_LIGNES } from '@/lib/validators/reservation'
+import { QuestionsRapides, composerMessage, REPONSES_VIDES, type Reponses } from './questions-rapides'
 
 /**
  * Bande « Offrez un atelier créatif » : achat d'un bon cadeau en ligne.
@@ -9,6 +11,7 @@ import { creneauFr, finDepuisDescription, jourFr, heureFr } from '@/lib/utils/da
  * la place est réservée et payée, Ludivine reçoit un e-mail « Bon cadeau à envoyer » et envoie le PDF.
  * Règles données par l'atelier le 04/12/2026 : le bon vaut 25 € (pas de montant au choix), il porte sur
  * UN atelier précis (date et horaire choisis), le PDF est envoyé dans la journée. Ne rien ajouter sans confirmation.
+ * 14/12/2026 : plusieurs bons (un par atelier et par enfant) en un seul paiement, avec les questions rapides des ateliers.
  */
 const PRIX = '25\u00a0€'
 
@@ -20,6 +23,8 @@ const CHIP = (actif: boolean): React.CSSProperties => ({
 const LAB: React.CSSProperties = { display: 'block', fontSize: 14, fontWeight: 600, color: 'var(--framboise)', marginBottom: 6 }
 const INP: React.CSSProperties = { width: '100%', fontSize: 16, fontFamily: 'inherit', color: 'var(--ink)', background: 'var(--creme-pale)', border: '2px solid var(--rose)', borderRadius: 14, padding: '11px 13px', minHeight: 46, outline: 'none' }
 
+type Bon = { atelierId: string; pour: string; age: string; rep: Reponses }
+
 type Atelier = Pick<AtelierEnfantRow, 'id' | 'titre' | 'ville' | 'date_atelier' | 'description' | 'places_dispo' | 'prix_centimes'>
 
 /** « Atelier couture ou punch needle Vouillé · samedi 19 décembre 2026, de 14h à 15h30 » */
@@ -29,10 +34,8 @@ function libelle(a: Atelier): string {
 
 export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { avantNoel: boolean; ateliers: Atelier[]; prixKitMinCentimes?: number }) {
   const choix = ateliers.filter((a) => a.date_atelier)
-  const [atelierId, setAtelierId] = useState('')
-  const [pour, setPour] = useState('')
+  const [bons, setBons] = useState<Bon[]>([{ atelierId: '', pour: '', age: '', rep: REPONSES_VIDES }])
   const [de, setDe] = useState('')
-  const [age, setAge] = useState('')
   const [prenom, setPrenom] = useState('')
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
@@ -40,22 +43,29 @@ export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { ava
   const [statut, setStatut] = useState<'idle' | 'envoi' | 'erreur'>('idle')
   const [erreur, setErreur] = useState('')
 
-  const atelier = choix.find((a) => a.id === atelierId)
+  const majBon = (i: number, b: Partial<Bon>) => setBons((bs) => bs.map((x, j) => (j === i ? { ...x, ...b } : x)))
+  const parId = new Map(choix.map((a) => [a.id, a]))
+  const prisSur = (id: string, sauf: number) => bons.filter((b, j) => j !== sauf && b.atelierId === id).length
+  const totalCentimes = bons.reduce((s, b) => s + (parId.get(b.atelierId)?.prix_centimes || 2500), 0)
+  const total = (totalCentimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
+  const atelier = parId.get(bons[0].atelierId)
   const prix = atelier && atelier.prix_centimes > 0 ? (atelier.prix_centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }) : PRIX
   const quand = atelier?.date_atelier ? `${jourFr(atelier.date_atelier, false)}, ${heureFr(atelier.date_atelier)} · ${atelier.ville}` : 'Date et lieu au choix'
+  const pour = bons[0].pour
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault()
     if (statut === 'envoi' || piege) return
-    if (!atelier) { setErreur("Choisissez l'atelier à offrir."); setStatut('erreur'); return }
+    const manque = bons.findIndex((b) => !b.atelierId || b.pour.trim().length < 2 || !b.age)
+    if (manque >= 0) { setErreur(`Bon cadeau ${manque + 1} : choisissez l'atelier et indiquez le prénom et l'âge.`); setStatut('erreur'); return }
     setStatut('envoi'); setErreur('')
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          atelierId: atelier.id, cadeau: '1', prenomEnfant: pour.trim(), ageEnfant: age, deLaPartDe: de.trim(),
-          prenom: prenom.trim(), nom: nom.trim(), email: email.trim(), telephone: '', message: '',
+          cadeau: '1', deLaPartDe: de.trim(), prenom: prenom.trim(), nom: nom.trim(), email: email.trim(), telephone: '', message: '',
+          lignes: bons.map((b) => ({ atelierId: b.atelierId, prenomEnfant: b.pour.trim(), ageEnfant: b.age, message: composerMessage(b.rep) })),
         }),
       })
       const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string; issues?: { message?: string }[] }
@@ -106,25 +116,48 @@ export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { ava
                 <label>Ne pas remplir<input name="site_web" tabIndex={-1} autoComplete="off" value={piege} onChange={(e) => setPiege(e.target.value)} /></label>
               </div>
               <>
-                  <p className="h-fredoka" style={{ fontSize: 22, fontWeight: 700, color: 'var(--framboise)', margin: '0 0 12px' }}>Je commande un bon cadeau</p>
-                  <label style={LAB} htmlFor="bc-atelier">L&apos;atelier à offrir *</label>
-                  {choix.length > 0 ? (
-                    <select id="bc-atelier" required value={atelierId} onChange={(e) => setAtelierId(e.target.value)} style={{ ...INP, marginBottom: 14, cursor: 'pointer' }}>
-                      <option value="">Choisir une date…</option>
-                      {choix.map((a) => (
-                        <option key={a.id} value={a.id} disabled={a.places_dispo === 0}>
-                          {libelle(a)}{a.places_dispo === 0 ? ' (complet)' : ''}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
+                  <p className="h-fredoka" style={{ fontSize: 22, fontWeight: 700, color: 'var(--framboise)', margin: '0 0 12px' }}>{bons.length > 1 ? `Je commande ${bons.length} bons cadeaux` : 'Je commande un bon cadeau'}</p>
+                  {choix.length === 0 && (
                     <p style={{ margin: '0 0 14px', fontSize: 14 }}>Aucune date n&apos;est ouverte pour le moment : appelez Ludivine au 06 21 07 35 36.</p>
                   )}
-                  <div className="bon-cadeau-row bon-cadeau-row-age">
-                    <div><label style={LAB} htmlFor="bc-pour">Pour qui ? (prénom) *</label><input id="bc-pour" required minLength={2} maxLength={60} value={pour} onChange={(e) => setPour(e.target.value)} placeholder="Léa" autoComplete="off" style={INP} /></div>
-                    <div><label style={LAB} htmlFor="bc-age">Son âge</label><input id="bc-age" type="number" inputMode="numeric" min={1} max={99} value={age} onChange={(e) => setAge(e.target.value)} style={INP} /></div>
-                  </div>
-                  <div style={{ marginBottom: 12 }}><label style={LAB} htmlFor="bc-de">De la part de</label><input id="bc-de" maxLength={60} value={de} onChange={(e) => setDe(e.target.value)} placeholder="Mamie" autoComplete="off" style={INP} /></div>
+                  {choix.length > 0 && bons.map((b, i) => (
+                    <div key={i} style={{ background: '#fff', border: `2px solid ${i === 0 ? 'var(--framboise)' : 'var(--rose)'}`, borderRadius: 18, padding: '14px 14px 4px', marginBottom: 12 }}>
+                      {bons.length > 1 && (
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+                          <span className="h-fredoka" style={{ fontSize: 17, fontWeight: 600, color: 'var(--framboise)' }}>🎁 Bon cadeau {i + 1}</span>
+                          <button type="button" onClick={() => setBons((bs) => bs.filter((_, j) => j !== i))} aria-label={`Retirer le bon cadeau ${i + 1}`}
+                            style={{ border: 0, background: 'var(--creme-pale)', color: 'var(--framboise-dark)', fontWeight: 600, fontSize: 14, fontFamily: 'inherit', borderRadius: 999, padding: '8px 12px', minHeight: 40, cursor: 'pointer' }}>Retirer</button>
+                        </div>
+                      )}
+                      <label style={LAB} htmlFor={`bc-atelier-${i}`}>L&apos;atelier à offrir *</label>
+                      <select id={`bc-atelier-${i}`} required value={b.atelierId} onChange={(e) => majBon(i, { atelierId: e.target.value })} style={{ ...INP, marginBottom: 14, cursor: 'pointer' }}>
+                        <option value="">Choisir une date…</option>
+                        {choix.map((a) => {
+                          const complet = a.places_dispo !== null && a.places_dispo - prisSur(a.id, i) <= 0
+                          return (
+                            <option key={a.id} value={a.id} disabled={complet && b.atelierId !== a.id}>
+                              {libelle(a)}{complet ? ' (complet)' : ''}
+                            </option>
+                          )
+                        })}
+                      </select>
+                      <div className="bon-cadeau-row bon-cadeau-row-age">
+                        <div><label style={LAB} htmlFor={`bc-pour-${i}`}>Pour qui ? *</label><input id={`bc-pour-${i}`} required minLength={2} maxLength={60} value={b.pour} onChange={(e) => majBon(i, { pour: e.target.value })} placeholder="Prénom" autoComplete="off" style={INP} /></div>
+                        <div><label style={LAB} htmlFor={`bc-age-${i}`}>Âge *</label><input id={`bc-age-${i}`} type="number" inputMode="numeric" required min={1} max={99} value={b.age} onChange={(e) => majBon(i, { age: e.target.value })} style={INP} /></div>
+                      </div>
+                      <details style={{ margin: '0 0 8px' }}>
+                        <summary style={{ cursor: 'pointer', color: 'var(--framboise)', fontWeight: 600, fontSize: 14, padding: '4px 0 10px' }}>Pour mieux préparer l&apos;atelier (facultatif)</summary>
+                        <QuestionsRapides id={`bc-q-${i}`} value={b.rep} onChange={(rep) => majBon(i, { rep })} />
+                      </details>
+                    </div>
+                  ))}
+                  {choix.length > 0 && (
+                    <button type="button" disabled={bons.length >= MAX_LIGNES} onClick={() => setBons((bs) => [...bs, { atelierId: '', pour: '', age: '', rep: REPONSES_VIDES }])}
+                      style={{ width: '100%', fontFamily: 'var(--font-fredoka)', fontSize: 17, fontWeight: 600, color: 'var(--framboise)', background: 'transparent', border: '2px dashed var(--framboise)', borderRadius: 18, padding: 12, minHeight: 52, marginBottom: 16, cursor: bons.length >= MAX_LIGNES ? 'not-allowed' : 'pointer', opacity: bons.length >= MAX_LIGNES ? 0.45 : 1 }}>
+                      + Ajouter un bon cadeau
+                    </button>
+                  )}
+                  <div style={{ marginBottom: 12 }}><label style={LAB} htmlFor="bc-de">De la part de{bons.length > 1 ? ' (écrit sur les bons)' : ''}</label><input id="bc-de" maxLength={60} value={de} onChange={(e) => setDe(e.target.value)} placeholder="Mamie" autoComplete="off" style={INP} /></div>
                   <div className="bon-cadeau-row">
                     <div><label style={LAB} htmlFor="bc-prenom">Votre prénom *</label><input id="bc-prenom" required minLength={2} maxLength={80} value={prenom} onChange={(e) => setPrenom(e.target.value)} autoComplete="given-name" style={INP} /></div>
                     <div><label style={LAB} htmlFor="bc-nom">Votre nom *</label><input id="bc-nom" required minLength={2} maxLength={80} value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="family-name" style={INP} /></div>
@@ -136,9 +169,9 @@ export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { ava
                     </div>
                   )}
                   <button type="submit" disabled={statut === 'envoi'} className="cta-pill" style={{ width: '100%', justifyContent: 'center', opacity: statut === 'envoi' ? 0.7 : 1 }}>
-                    {statut === 'envoi' ? 'Redirection vers le paiement…' : `Offrir et payer ${prix} 🎁`}
+                    {statut === 'envoi' ? 'Redirection vers le paiement…' : `Offrir et payer ${total} 🎁`}
                   </button>
-                  <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b4a4a', textAlign: 'center' }}>Paiement sécurisé par Stripe · Carte bancaire ou paiement en 3× avec Klarna. Le bon cadeau en PDF vous est envoyé dans la journée.</p>
+                  <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b4a4a', textAlign: 'center' }}>Paiement sécurisé par Stripe · Carte bancaire ou paiement en 3× avec Klarna. {bons.length > 1 ? 'Un bon cadeau en PDF par atelier, envoyé dans la journée.' : 'Le bon cadeau en PDF vous est envoyé dans la journée.'}</p>
               </>
             </form>
           </div>
