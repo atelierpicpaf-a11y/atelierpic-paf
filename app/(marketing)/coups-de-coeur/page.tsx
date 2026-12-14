@@ -42,8 +42,8 @@ export default function CoupsDeCoeurPage() {
             <p style={{ margin: '0 0 22px', fontSize: 16, opacity: 0.8 }}>{c.intro}</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 260px), 1fr))', gap: 22 }}>
               {COUPS_DE_COEUR.filter((p) => p.categorie === c.nom).map((p) => (
-                <a key={p.lien} href={p.lien} target="_blank" rel="sponsored nofollow noopener" className="card"
-                  style={{ display: 'flex', flexDirection: 'column', textDecoration: 'none', color: 'var(--ink)', overflow: 'hidden', padding: 0 }}>
+                <div key={p.lien} className="card"
+                  style={{ display: 'flex', flexDirection: 'column', color: 'var(--ink)', overflow: 'hidden', padding: 0 }}>
                   {p.image ? (
                     <div style={{ position: 'relative', aspectRatio: '4 / 3' }}>
                       <Image src={p.image} alt={p.nom} fill sizes="(max-width: 600px) 92vw, 320px" style={{ objectFit: 'cover' }} />
@@ -61,9 +61,12 @@ export default function CoupsDeCoeurPage() {
                         <span className="h-caveat" style={{ fontSize: 19, color: 'var(--framboise)' }}>Le conseil de Ludivine : </span>{p.pourquoi}
                       </p>
                     )}
-                    <span className="cta-pill" style={{ marginTop: 'auto', alignSelf: 'flex-start', padding: '10px 18px', fontSize: 15 }}>Voir sur Amazon →</span>
+                    <div style={{ marginTop: 'auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 16px' }}>
+                      <a href={p.lien} target="_blank" rel="sponsored nofollow noopener" className="cta-pill" style={{ padding: '10px 18px', fontSize: 15 }}>Voir sur Amazon →</a>
+                      <a href={`${p.lien}#customerReviews`} target="_blank" rel="sponsored nofollow noopener" style={{ fontSize: 14, fontWeight: 600, color: 'var(--framboise)', textUnderlineOffset: 3 }}>⭐ Voir les avis sur Amazon</a>
+                    </div>
                   </div>
-                </a>
+                </div>
               ))}
             </div>
           </div>
