@@ -14,6 +14,7 @@
 import type { ArticleBlock, ArticleImage } from '@/content/articles'
 import { rendezVousDesCreateurs2026 } from '@/content/actus/rendez-vous-des-createurs-neuville-de-poitou-2026'
 import { mediathequeQuincay2026 } from '@/content/actus/ateliers-punch-needle-couture-mediatheque-quincay-2026'
+import { mediathequeAirvault2026 } from '@/content/actus/atelier-punch-needle-mediatheque-airvault-2026'
 
 export interface ActuSection {
   h2: string
@@ -21,6 +22,8 @@ export interface ActuSection {
   blocks: ArticleBlock[]
   /** Affiche la vidéo de l'actu (et les liens Instagram) à la fin de la section. */
   showVideo?: boolean
+  /** Publication Facebook à afficher à la fin de la section, chargée seulement au clic (cookies Facebook). */
+  facebookPost?: { permalink: string; auteur: string }
 }
 
 export interface ActuEvent {
@@ -95,7 +98,7 @@ export function dateCarte(a: Actu): string {
 }
 
 /** Les actus, du moment le plus récent au plus ancien. */
-export const ACTUS: Actu[] = [rendezVousDesCreateurs2026, mediathequeQuincay2026].sort(
+export const ACTUS: Actu[] = [rendezVousDesCreateurs2026, mediathequeQuincay2026, mediathequeAirvault2026].sort(
   (a, b) => new Date(dateCarte(b)).getTime() - new Date(dateCarte(a)).getTime(),
 )
 
