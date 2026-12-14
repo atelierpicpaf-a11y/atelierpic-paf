@@ -5,7 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { creneauFr, finDepuisDescription, jourEtHeureFr } from '@/lib/utils/date-paris'
 import { adresseParDefaut, ADRESSE_JOURNEES_RETRAITES } from '@/lib/data/lieux'
 import { kitsSuggeres } from '@/lib/boutique/suggestions'
-import { sendClientConfirmationEmail, sendAdminNotificationEmail, sendOrderConfirmationClient, sendOrderNotificationAdmin } from '@/lib/resend/emails'
+import { sendClientConfirmationEmail, sendAdminNotificationEmail, sendOrderConfirmationClient, sendOrderNotificationAdmin, sendClientMultiEmail, sendAdminMultiEmail, type MultiLigneEmail } from '@/lib/resend/emails'
 
 export const runtime = 'nodejs'
 // Webhook: Stripe envoie le raw body, Next ne doit pas le parser
@@ -41,6 +41,11 @@ export async function POST(req: Request) {
       // ── BRANCHE BOUTIQUE : commande de coffrets ──
       if (metadata.commande_id) {
         return await handleBoutiqueOrder(session, metadata.commande_id)
+      }
+
+      // ── BRANCHE PLUSIEURS ATELIERS ENFANTS (ou plusieurs bons cadeaux) en un paiement ──
+      if (metadata.multi === '1') {
+        return await handleMultiAteliers(session, metadata)
       }
 
       // ── BRANCHE RÉSERVATIONS (ateliers / sessions) — existant ──
@@ -306,5 +311,117 @@ async function handleBoutiqueOrder(session: Stripe.Checkout.Session, commandeId:
     console.error('[stripe/webhook] erreur emails commande:', emailErr)
   }
 
+  return NextResponse.json({ received: true })
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// PLUSIEURS ATELIERS ENFANTS en un paiement : une réservation par date
+// Métadonnées posées par /api/stripe/checkout (checkoutMulti) : l0, m0, l1, m1…
+// ──────────────────────────────────────────────────────────────────────
+async function handleMultiAteliers(session: Stripe.Checkout.Session, metadata: Stripe.Metadata) {
+  const db = createAdminClient()
+
+  // Idempotence : plusieurs lignes portent le même stripe_session_id
+  const { data: deja } = await db.from('reservations').select('id').eq('stripe_session_id', session.id).limit(1)
+  if (deja && deja.length > 0) {
+    return NextResponse.json({ received: true, already_processed: true })
+  }
+
+  const n = Math.min(parseInt(metadata.nb_lignes || '0', 10) || 0, 6)
+  const lignes: { a: string; p: string; g: number | null; m: string }[] = []
+  for (let i = 0; i < n; i++) {
+    try {
+      const l = JSON.parse(metadata[`l${i}`] || '{}') as { a?: string; p?: string; g?: number }
+      if (l.a) lignes.push({ a: l.a, p: l.p || '', g: Number.isFinite(l.g) ? Number(l.g) : null, m: (metadata[`m${i}`] || '').trim() })
+    } catch {
+      console.error('[stripe/webhook] ligne illisible', i)
+    }
+  }
+  if (lignes.length === 0) {
+    console.error('[stripe/webhook] multi sans ligne lisible')
+    return NextResponse.json({ received: true, error: 'aucune ligne' })
+  }
+
+  const ids = [...new Set(lignes.map((l) => l.a))]
+  const { data: ateliers } = await db.from('ateliers_enfants').select('*').in('id', ids)
+  const parId = new Map((ateliers ?? []).map((a) => [a.id, a]))
+
+  const email = session.customer_details?.email || session.customer_email || ''
+  const total = session.amount_total ?? 0
+  const sousTotal = lignes.reduce((s, l) => s + (parId.get(l.a)?.prix_centimes ?? 0), 0)
+  const cadeau = metadata.cadeau === '1'
+
+  const lignesEmail: MultiLigneEmail[] = []
+  for (const l of lignes) {
+    const atelier = parId.get(l.a)
+    if (!atelier) {
+      console.error('[stripe/webhook] atelier introuvable:', l.a)
+      continue
+    }
+    // Montant payé réparti au prorata (code promo éventuel compris)
+    const part = sousTotal > 0 ? Math.round((total * atelier.prix_centimes) / sousTotal) : atelier.prix_centimes
+    const { error: insertError } = await db.from('reservations').insert({
+      atelier_enfant_id: atelier.id,
+      session_id: null,
+      nom: metadata.nom || '',
+      prenom: metadata.prenom || '',
+      email,
+      telephone: metadata.telephone || null,
+      nb_personnes: 1,
+      prenom_participant: l.p || null,
+      nom_participant: null,
+      age_participant: l.g,
+      message: [cadeau ? `[Bon cadeau${metadata.de_la_part_de ? ` de la part de ${metadata.de_la_part_de}` : ''}]` : '', l.m].filter(Boolean).join(' · ') || null,
+      regime_alimentaire: null,
+      stripe_session_id: session.id,
+      stripe_payment_intent_id: (session.payment_intent as string | null) ?? null,
+      montant_paye_centimes: part,
+      statut_paiement: 'paye_total',
+    })
+    if (insertError) console.error('[stripe/webhook] insert reservation (multi):', insertError)
+
+    const fin = finDepuisDescription(atelier.date_atelier, atelier.description)
+    const jh = jourEtHeureFr(atelier.date_atelier, fin)
+    lignesEmail.push({
+      atelierTitre: atelier.titre,
+      atelierDate: creneauFr(atelier.date_atelier, fin),
+      jour: jh.jour,
+      heure: jh.heure,
+      atelierLieu: atelier.ville,
+      adresse: atelier.adresse || adresseParDefaut(atelier.ville),
+      prenomEnfant: l.p || null,
+      ageEnfant: l.g,
+      message: l.m || null,
+      montantCentimes: part,
+    })
+  }
+
+  // Une place en moins par date réservée sur chaque atelier (relu juste avant, pour les doublons)
+  for (const id of ids) {
+    const nb = lignes.filter((l) => l.a === id).length
+    const { data: a } = await db.from('ateliers_enfants').select('places_dispo').eq('id', id).single()
+    if (a && a.places_dispo !== null && a.places_dispo > 0) {
+      await db.from('ateliers_enfants').update({ places_dispo: Math.max(0, a.places_dispo - nb) }).eq('id', id)
+    }
+  }
+
+  const envie = lignes.map((l) => /Envie : ([^·]+)/.exec(l.m)?.[1]?.trim()).find(Boolean) ?? null
+  const kits = cadeau ? [] : await kitsSuggeres(envie).catch(() => [])
+  const payload = {
+    nom: metadata.nom || '',
+    prenom: metadata.prenom || '',
+    email,
+    telephone: metadata.telephone || null,
+    cadeau,
+    deLaPartDe: metadata.de_la_part_de || null,
+    montantCentimes: total,
+    lignes: lignesEmail,
+    kits,
+  }
+  try {
+    await Promise.all([sendClientMultiEmail(payload), sendAdminMultiEmail(payload)])
+  } catch (emailErr) {
+    console.error('[stripe/webhook] erreur emails (multi):', emailErr)
+  }
   return NextResponse.json({ received: true })
 }

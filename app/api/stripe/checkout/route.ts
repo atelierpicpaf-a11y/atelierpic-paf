@@ -1,7 +1,94 @@
 import { NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe/client'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { reservationSchema } from '@/lib/validators/reservation'
+import { reservationSchema, type ReservationInput } from '@/lib/validators/reservation'
+
+/** URL du site : origin de la requête, sinon variable d'environnement, sinon le domaine. */
+function siteUrlDepuis(req: Request): string {
+  const normalizeUrl = (raw: string | null | undefined): string | null => {
+    if (!raw) return null
+    const trimmed = raw.trim().replace(/\/+$/, '')
+    if (!trimmed) return null
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+    try {
+      new URL(withProtocol)
+      return withProtocol
+    } catch {
+      return null
+    }
+  }
+  return normalizeUrl(req.headers.get('origin')) || normalizeUrl(process.env.NEXT_PUBLIC_SITE_URL) || 'https://atelierpicpaf.fr'
+}
+
+/**
+ * Plusieurs ateliers enfants (ou plusieurs bons cadeaux) en un seul paiement.
+ * Une ligne Stripe par date ; chaque date est décrite dans les métadonnées (l0, m0, l1, m1…)
+ * et devient sa propre réservation dans le webhook.
+ */
+async function checkoutMulti(req: Request, data: ReservationInput & { lignes: NonNullable<ReservationInput['lignes']> }) {
+  const db = createAdminClient()
+  const cadeau = data.cadeau === '1'
+  const ids = [...new Set(data.lignes.map((l) => l.atelierId))]
+  const { data: ateliers, error } = await db.from('ateliers_enfants').select('*').in('id', ids)
+  if (error || !ateliers || ateliers.length !== ids.length) {
+    return NextResponse.json({ error: 'Atelier introuvable' }, { status: 404 })
+  }
+  const parId = new Map(ateliers.map((a) => [a.id, a]))
+  const demandes = new Map<string, number>()
+  for (const l of data.lignes) demandes.set(l.atelierId, (demandes.get(l.atelierId) ?? 0) + 1)
+  for (const a of ateliers) {
+    if (!a.actif) return NextResponse.json({ error: `${a.titre} n'est plus disponible` }, { status: 400 })
+    if (a.prix_centimes <= 0) return NextResponse.json({ error: `Prix non configuré pour ${a.titre}` }, { status: 400 })
+    const voulu = demandes.get(a.id) ?? 0
+    if (a.places_dispo !== null && a.places_dispo < voulu) {
+      return NextResponse.json({ error: a.places_dispo <= 0 ? `${a.titre} est complet` : `Il ne reste que ${a.places_dispo} place${a.places_dispo > 1 ? 's' : ''} pour ${a.titre}` }, { status: 400 })
+    }
+  }
+
+  const metadata: Record<string, string> = {
+    multi: '1',
+    nb_lignes: String(data.lignes.length),
+    nom: data.nom,
+    prenom: data.prenom,
+    telephone: data.telephone || '',
+  }
+  if (cadeau) {
+    metadata.cadeau = '1'
+    metadata.de_la_part_de = data.deLaPartDe || ''
+  }
+  data.lignes.forEach((l, i) => {
+    metadata[`l${i}`] = JSON.stringify({ a: l.atelierId, p: l.prenomEnfant, g: l.ageEnfant })
+    metadata[`m${i}`] = l.message || ''
+  })
+
+  const siteUrl = siteUrlDepuis(req)
+  const checkoutSession = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    payment_method_types: ['card', 'klarna'],
+    customer_email: data.email,
+    allow_promotion_codes: true,
+    line_items: data.lignes.map((l) => {
+      const a = parId.get(l.atelierId)!
+      return {
+        quantity: 1,
+        price_data: {
+          currency: 'eur',
+          unit_amount: a.prix_centimes,
+          product_data: {
+            name: cadeau ? `Bon cadeau · ${a.titre}` : a.titre,
+            description: cadeau
+              ? `Pour ${l.prenomEnfant} · bon cadeau en PDF envoyé par Ludivine dans la journée`
+              : `${l.prenomEnfant} · ${a.description || a.ville}`,
+          },
+        },
+      }
+    }),
+    metadata,
+    success_url: `${siteUrl}/reservation/succes?session_id={CHECKOUT_SESSION_ID}${cadeau ? '&cadeau=1' : ''}`,
+    cancel_url: `${siteUrl}/reservation/annule`,
+  })
+  return NextResponse.json({ url: checkoutSession.url })
+}
 
 export async function POST(req: Request) {
   try {
@@ -12,6 +99,17 @@ export async function POST(req: Request) {
     }
 
     const data = parsed.data
+    if (data.lignes && data.lignes.length > 1) {
+      return await checkoutMulti(req, { ...data, lignes: data.lignes })
+    }
+    if (data.lignes?.length === 1) {
+      // Une seule date : même parcours qu'avant (métadonnées et e-mails inchangés)
+      const [l] = data.lignes
+      data.atelierId = l.atelierId
+      data.prenomEnfant = l.prenomEnfant
+      data.ageEnfant = l.ageEnfant
+      data.message = l.message || ''
+    }
     const db = createAdminClient()
 
     // Récupérer la cible (atelier enfant OU session adulte) + construire le line_item
@@ -118,25 +216,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Cible manquante' }, { status: 400 })
     }
 
-    // Dériver l'URL du site : origin de la requête, fallback ENV, puis défaut
-    function normalizeUrl(raw: string | null | undefined): string | null {
-      if (!raw) return null
-      const trimmed = raw.trim().replace(/\/+$/, '')
-      if (!trimmed) return null
-      const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
-      try {
-        new URL(withProtocol)
-        return withProtocol
-      } catch {
-        return null
-      }
-    }
-
-    const origin = req.headers.get('origin')
-    const siteUrl =
-      normalizeUrl(origin) ||
-      normalizeUrl(process.env.NEXT_PUBLIC_SITE_URL) ||
-      'https://atelierpicpaf.fr'
+    const siteUrl = siteUrlDepuis(req)
 
     // Créer la session Stripe Checkout — cartes + Klarna (3x sans frais en France)
     const checkoutSession = await stripe.checkout.sessions.create({

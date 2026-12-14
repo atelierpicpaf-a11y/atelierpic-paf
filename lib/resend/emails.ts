@@ -227,6 +227,148 @@ export async function sendAdminNotificationEmail(data: ReservationEmailData) {
 }
 
 // ══════════════════════════════════════════════════════════
+//  PLUSIEURS ATELIERS ENFANTS (ou plusieurs bons cadeaux) en un paiement
+// ══════════════════════════════════════════════════════════
+export interface MultiLigneEmail {
+  atelierTitre: string
+  atelierDate: string
+  jour: string
+  heure: string
+  atelierLieu: string
+  adresse: string | null
+  prenomEnfant: string | null
+  ageEnfant: number | null
+  message: string | null
+  montantCentimes: number
+}
+
+interface MultiEmailData {
+  nom: string
+  prenom: string
+  email: string
+  telephone: string | null
+  cadeau: boolean
+  deLaPartDe: string | null
+  montantCentimes: number
+  lignes: MultiLigneEmail[]
+  kits?: ReservationEmailData['kits']
+}
+
+const PIED = `
+    <div style="padding:18px 28px;background:#FBF4E4;font-size:12px;color:#888;text-align:center;">
+      atelierpicpaf@gmail.com · 06 21 07 35 36
+    </div>`
+
+function enfantTxt(l: MultiLigneEmail): string {
+  return `${escapeHtml(l.prenomEnfant || '')}${l.ageEnfant ? ` (${l.ageEnfant} ans)` : ''}`
+}
+
+// ── Email client : plusieurs dates réservées, ou plusieurs bons cadeaux ──
+export async function sendClientMultiEmail(data: MultiEmailData) {
+  const n = data.lignes.length
+  const blocs = data.lignes.map((l, i) => `
+      <div style="background:#FFFAF0;border:2px dashed rgba(200,54,92,.25);border-radius:14px;padding:18px 20px;margin:0 0 14px;">
+        <p style="margin:0 0 10px;font-size:17px;font-weight:bold;color:#C8365C;">${data.cadeau ? `🎁 Bon cadeau ${i + 1} : pour ${enfantTxt(l)}` : `${i + 1}. ${escapeHtml(l.atelierTitre)}`}</p>
+        ${data.cadeau ? `<p style="margin:0 0 10px;">${escapeHtml(l.atelierTitre)}</p>` : `<p style="margin:0 0 10px;"><strong>👧 Enfant :</strong> ${enfantTxt(l)}</p>`}
+        <p style="margin:0 0 10px;"><strong>📍 Adresse :</strong><br>${adresseHtml({ adresse: l.adresse, atelierLieu: l.atelierLieu } as ReservationEmailData)}</p>
+        <p style="margin:0 0 ${l.heure ? '10px' : '0'};"><strong>📅 Jour :</strong> ${escapeHtml(l.jour || l.atelierDate)}</p>
+        ${l.heure ? `<p style="margin:0;"><strong>🕐 Heure :</strong> ${escapeHtml(l.heure)}</p>` : ''}
+      </div>`).join('')
+
+  const intro = data.cadeau
+    ? `<p style="margin:0 0 14px;">C'est Ludivine ! Merci pour ces jolis cadeaux. Les ${n} places sont réservées${data.deLaPartDe ? `, de la part de <strong>${escapeHtml(data.deLaPartDe)}</strong>` : ''}.</p>
+      <p style="margin:0 0 20px;">Je vous envoie <strong>un bon cadeau en PDF pour chaque atelier, dans la journée</strong>, prêts à offrir.</p>`
+    : `<p style="margin:0 0 14px;">C'est Ludivine ! Vous allez bien ?</p>
+      <p style="margin:0 0 20px;">Vos ${n} places sont bien réservées. Voici, pour chaque atelier, l'adresse où me rejoindre, le jour exact et l'heure exacte :</p>`
+
+  const html = `
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"></head>
+<body style="font-family:Arial,sans-serif;background:#FBF4E4;margin:0;padding:30px;color:#2A1313;">
+  <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(200,54,92,.15);">
+    <div style="background:#C8365C;padding:32px 28px;color:#FBF4E4;text-align:center;">
+      <h1 style="margin:0;font-size:28px;">Merci ${escapeHtml(data.prenom)} ! ${data.cadeau ? '🎁' : '🧵'}</h1>
+      <p style="margin:8px 0 0;opacity:.9;">${data.cadeau ? `Vos ${n} bons cadeaux sont commandés` : `Vos ${n} réservations sont confirmées`}</p>
+    </div>
+    <div style="padding:28px;font-size:16px;line-height:1.6;">
+      <p style="margin:0 0 14px;">Bonjour ${escapeHtml(data.prenom)},</p>
+      ${intro}
+      ${blocs}
+      <p style="margin:6px 0 20px;"><strong>💳 Montant payé :</strong> ${euros(data.montantCentimes)}</p>
+      <p style="margin:0 0 14px;">Si vous avez la moindre question, répondez simplement à cet e-mail ou appelez-moi au 06 21 07 35 36.</p>
+      <p style="margin-top:30px;">À très vite,<br>
+      <strong>Ludivine</strong><br>
+      L'atelier Pic &amp; Paf</p>
+      ${data.cadeau ? '' : kitsHtml({ kits: data.kits } as ReservationEmailData)}
+    </div>${PIED}
+  </div>
+</body>
+</html>`
+
+  return resend.emails.send({
+    from: EMAIL_FROM,
+    to: data.email,
+    subject: data.cadeau ? `🎁 Vos ${n} bons cadeaux sont commandés` : `✨ Vos ${n} places sont réservées`,
+    html,
+    replyTo: ADMIN_EMAIL,
+  })
+}
+
+// ── Email admin (Ludivine) : plusieurs dates ou plusieurs bons cadeaux ──
+export async function sendAdminMultiEmail(data: MultiEmailData) {
+  const n = data.lignes.length
+  const blocs = data.lignes.map((l, i) => `
+      <div style="border-left:4px solid #C8365C;padding:4px 0 4px 14px;margin:0 0 18px;">
+        <p style="margin:0 0 6px;font-weight:bold;color:#C8365C;">${data.cadeau ? `Bon ${i + 1} : ${enfantTxt(l)}` : `${i + 1}. ${escapeHtml(l.atelierDate)}`}</p>
+        ${data.cadeau ? `<p style="margin:0 0 4px;">📅 ${escapeHtml(l.atelierDate)}</p>` : `<p style="margin:0 0 4px;"><strong>Enfant :</strong> ${enfantTxt(l)}</p>`}
+        <p style="margin:0 0 4px;">📍 ${adresseHtml({ adresse: l.adresse, atelierLieu: l.atelierLieu } as ReservationEmailData)}</p>
+        ${l.message ? `<ul style="margin:6px 0 0;padding-left:20px;">${l.message.split(' · ').map((m) => `<li style="margin:2px 0;">${escapeHtml(m)}</li>`).join('')}</ul>` : '<p style="margin:4px 0 0;font-size:14px;color:#888;">Pas de réponse aux questions</p>'}
+      </div>`).join('')
+
+  const html = `
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"></head>
+<body style="font-family:Arial,sans-serif;background:#FBF4E4;margin:0;padding:30px;color:#2A1313;">
+  <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;">
+    <div style="background:#C8365C;padding:24px 28px;color:#FBF4E4;">
+      <h1 style="margin:0;font-size:22px;">${data.cadeau ? `🎁 ${n} bons cadeaux commandés !` : `🎉 ${n} réservations en un paiement !`}</h1>
+    </div>
+    <div style="padding:28px;">
+      ${data.cadeau ? `<div style="margin:0 0 20px;padding:16px;background:#FFF2C9;border-radius:12px;">
+        <strong>À faire aujourd'hui : envoyer ${n} bons cadeaux en PDF (un par enfant) à ${escapeHtml(data.email)}</strong><br>
+        ${data.deLaPartDe ? `De la part de : ${escapeHtml(data.deLaPartDe)}. ` : ''}Les places sont déjà réservées et payées.
+      </div>` : ''}
+      <h2 style="margin:0 0 16px;font-size:18px;color:#C8365C;">${data.cadeau ? 'Qui offre' : 'Le parent'}</h2>
+      <p style="margin:6px 0;"><strong>Nom :</strong> ${escapeHtml(data.prenom)} ${escapeHtml(data.nom)}</p>
+      <p style="margin:6px 0;"><strong>Email :</strong> <a href="mailto:${escapeHtml(data.email)}">${escapeHtml(data.email)}</a></p>
+      ${data.telephone ? `<p style="margin:6px 0;"><strong>Téléphone :</strong> <a href="tel:${escapeHtml(data.telephone)}">${escapeHtml(data.telephone)}</a></p>` : ''}
+
+      <h2 style="margin:24px 0 16px;font-size:18px;color:#C8365C;">${data.cadeau ? 'Les bons à préparer' : 'Les ateliers'}</h2>
+      ${blocs}
+
+      <div style="margin-top:24px;padding:16px;background:#A8D5CC;border-radius:12px;text-align:center;">
+        <strong style="font-size:20px;color:#1a4a42;">💳 ${euros(data.montantCentimes)} encaissé</strong>
+      </div>
+      <p style="margin-top:24px;font-size:13px;opacity:.7;">Chaque date apparaît comme une réservation dans ton espace admin.</p>
+    </div>
+  </div>
+</body>
+</html>`
+
+  return resend.emails.send({
+    from: EMAIL_FROM,
+    to: ADMIN_EMAIL,
+    subject: data.cadeau
+      ? `🎁 ${n} bons cadeaux à envoyer : ${data.prenom} ${data.nom}`
+      : `🎉 Nouvelle résa : ${data.prenom} ${data.nom} · ${n} ateliers`,
+    html,
+    replyTo: data.email,
+  })
+}
+
+// ══════════════════════════════════════════════════════════
 //  BOUTIQUE — emails de commande
 // ══════════════════════════════════════════════════════════
 interface OrderEmailData {
