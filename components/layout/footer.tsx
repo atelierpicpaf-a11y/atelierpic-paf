@@ -25,6 +25,7 @@ export function Footer() {
             <FooterLink href="/punch-needle">Atelier punch needle</FooterLink>
             <FooterLink href="/anniversaire-couture-enfant">Anniversaire couture</FooterLink>
             <FooterLink href="/boutique">Boutique · Coffrets DIY</FooterLink>
+            <FooterLink href="/coups-de-coeur">Les coups de cœur de Ludivine</FooterLink>
             <FooterLink href="/tuto-video">Tutos vidéos</FooterLink>
             <FooterLink href="/blog">Blog</FooterLink>
             <FooterLink href="/actus">Actus de l&apos;atelier</FooterLink>

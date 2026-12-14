@@ -91,6 +91,7 @@ export const machineACoudreEnfant: Article = {
           "**La canette** : une canette chargée par le haut, sous un capot transparent, montre le fil restant. C'est un confort, sans être obligatoire : la Singer Start, pensée pour les enfants, a une canette verticale.",
           "**Un chemin de fil numéroté**, pour que l'enfant apprenne à enfiler seul, et un service après-vente proche : garantie de 2 à 3 ans selon la marque, entretien d'environ 60 à 80 € par an hors garantie ([Que Choisir](https://www.quechoisir.org/guide-d-achat-machine-a-coudre-n22061/)).",
         ] },
+        { type: 'p', text: "Les machines à coudre, ciseaux et accessoires que Ludivine conseille pour coudre à la maison sont réunis sur la page [Les coups de cœur de Ludivine](/coups-de-coeur)." },
       ],
     },
     {

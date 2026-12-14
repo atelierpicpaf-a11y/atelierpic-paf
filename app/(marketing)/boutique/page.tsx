@@ -152,6 +152,14 @@ export default async function BoutiquePage() {
               })}
             </div>
           )}
+          <a href="/coups-de-coeur" className="card" style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', marginTop: 50, padding: '22px 26px', textDecoration: 'none', color: 'var(--ink)', background: 'var(--creme)', border: '2px dashed var(--framboise)' }}>
+            <span aria-hidden style={{ fontSize: 40 }}>💛</span>
+            <span style={{ flex: '1 1 260px' }}>
+              <strong className="h-fredoka" style={{ display: 'block', fontSize: 22, color: 'var(--framboise)' }}>Les coups de cœur de Ludivine</strong>
+              <span style={{ fontSize: 15, opacity: 0.85 }}>Machine à coudre pour débuter, ciseaux, aiguille punch needle, tambours, laine : le matériel que je conseille pour créer à la maison.</span>
+            </span>
+            <span className="cta-pill" style={{ padding: '10px 18px', fontSize: 15 }}>Voir mes conseils →</span>
+          </a>
         </div>
       </section>
 
