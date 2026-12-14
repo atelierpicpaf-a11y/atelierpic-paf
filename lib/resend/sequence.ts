@@ -94,7 +94,9 @@ export async function sendMerciEmail(d: { email: string; prenom: string; creneau
   const avis = `
       <div style="background:#FFFAF0;border:2px dashed rgba(200,54,92,.25);border-radius:16px;padding:18px 20px;margin:22px 0;text-align:center;">
         <p style="margin:0 0 14px;">Si l'atelier vous a plu, un petit avis sur Google aide d'autres familles à me trouver. Une phrase suffit, par exemple ${quoi}.</p>
-        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px;">⭐ Laisser un avis</a>
+        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;text-decoration:none;font-size:26px;letter-spacing:4px;margin:0 0 10px;">⭐⭐⭐⭐⭐</a><br>
+        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px;">Laisser un avis</a>
+        <p style="margin:14px 0 0;">Merci beaucoup !</p>
       </div>`
   const corps = `
       <p style="margin:0 0 14px;">Bonjour ${escapeHtml(d.prenom)},</p>
