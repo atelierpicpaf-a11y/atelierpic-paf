@@ -92,11 +92,11 @@ export async function sendMerciEmail(d: { email: string; prenom: string; creneau
       : "J'espère que vous êtes repartie fière de votre création et que vous avez passé un bon moment !"
   const quoi = c.enfants.length ? `ce que ${listeEnfants(c.enfants)} ${c.enfants.length > 1 ? 'ont' : 'a'} préféré` : c.pourEnfant ? 'ce que votre enfant a préféré' : 'ce que vous avez préféré'
   const avis = `
-      <div style="background:#FFF2C9;border-radius:16px;padding:20px;margin:22px 0;text-align:center;">
-        <p style="margin:0 0 8px;font-size:18px;font-weight:bold;color:#A82948;">J'ai un petit service à vous demander 🙏</p>
-        <p style="margin:0 0 16px;">L'atelier, c'est moi toute seule. Votre avis sur Google aide d'autres familles de la Vienne et des Deux-Sèvres à me trouver : c'est ce qui me fait vivre. Ça prend 1 minute : choisissez vos étoiles et écrivez une phrase, par exemple ${quoi}.</p>
-        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:16px 30px;border-radius:999px;">⭐ Je laisse mon avis</a>
-        <p style="margin:12px 0 0;font-size:14px;color:#6b4a4a;">Merci du fond du cœur, ça compte énormément pour moi.</p>
+      <div style="background:#FFFAF0;border:2px dashed rgba(200,54,92,.25);border-radius:16px;padding:18px 20px;margin:22px 0;text-align:center;">
+        <p style="margin:0 0 14px;">Si l'atelier vous a plu, un petit avis sur Google aide d'autres familles à me trouver. Une phrase suffit, par exemple ${quoi}.</p>
+        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;text-decoration:none;font-size:26px;letter-spacing:4px;margin:0 0 10px;">⭐⭐⭐⭐⭐</a><br>
+        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px;">Laisser un avis</a>
+        <p style="margin:14px 0 0;">Merci beaucoup !</p>
       </div>`
   const corps = `
       <p style="margin:0 0 14px;">Bonjour ${escapeHtml(d.prenom)},</p>
