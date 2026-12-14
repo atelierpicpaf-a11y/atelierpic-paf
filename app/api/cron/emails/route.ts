@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { stripe } from '@/lib/stripe/client'
 import { partsParis, creneauFr, finDepuisDescription, jourEtHeureFr } from '@/lib/utils/date-paris'
-import { adresseParDefaut, ADRESSE_JOURNEES_RETRAITES } from '@/lib/data/lieux'
+import { adresseParDefaut, ADRESSE_JOURNEES_RETRAITES, nomLieu } from '@/lib/data/lieux'
 import { kitsSuggeres } from '@/lib/boutique/suggestions'
 import { sendRappelEmail, sendMerciEmail, sendProchainesEmail, type CreneauEmail, type ProchaineDate } from '@/lib/resend/sequence'
 import type { Reservation, AtelierEnfantRow, Session } from '@/types/supabase'
@@ -133,7 +133,7 @@ export async function GET(req: Request) {
     ])
     const prix = (c: number) => (c / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })
     enfantsDates = (futursA ?? []).filter((a) => a.places_dispo === null || a.places_dispo > 0).slice(0, 5).map((a) => ({
-      titre: a.titre, quand: creneauFr(a.date_atelier, finDepuisDescription(a.date_atelier, a.description)), lieu: a.ville,
+      titre: a.titre, quand: creneauFr(a.date_atelier, finDepuisDescription(a.date_atelier, a.description)), lieu: nomLieu(a.ville),
       prix: prix(a.prix_centimes), url: `${SITE}/ateliers-enfants`, places: a.places_dispo,
     }))
     adultesDates = (futursS ?? []).filter((s) => s.type === 'journee_creative' || s.type === 'retraite_creative').slice(0, 3).map((s) => ({

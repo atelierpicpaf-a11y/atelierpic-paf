@@ -77,7 +77,7 @@ export function BonCadeauBand({ avantNoel, ateliers, prixKitMinCentimes }: { ava
   }
 
   return (
-    <section aria-labelledby="bon-cadeau-titre" style={{ padding: '10px 0 40px', background: 'var(--creme)' }}>
+    <section id="bon-cadeau" aria-labelledby="bon-cadeau-titre" style={{ scrollMarginTop: 120, padding: '10px 0 40px', background: 'var(--creme)' }}>
       <div className="container">
         <div className="bon-cadeau-band">
           <div className="bon-cadeau-grid">
