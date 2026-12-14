@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { AtelierEnfantRow, Session } from '@/types/supabase'
 import { ReservationAteliersForm } from './reservation-ateliers-form'
 
@@ -63,8 +64,20 @@ const DUO_PRICE_CENTIMES = 15000 // 150€ — promo duo journées créatives (d
 
 /** Ateliers enfants : une ou plusieurs dates en un paiement. Journées et retraites : formulaire historique. */
 export function ReservationForm(props: Props) {
-  if (props.mode === 'atelier') return <ReservationAteliersForm atelier={props.atelier} onClose={props.onClose} />
-  return <ReservationSessionForm {...props} />
+  // Fenêtre rendue directement dans <body> : sinon l'animation d'entrée des pages (.route-enter, transform)
+  // l'accroche en haut de la page au lieu de l'écran, et l'en-tête fixe passe par-dessus sur mobile.
+  const [monte, setMonte] = useState(false)
+  useEffect(() => {
+    setMonte(true)
+    const avant = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = avant }
+  }, [])
+  if (!monte) return null
+  const fenetre = props.mode === 'atelier'
+    ? <ReservationAteliersForm atelier={props.atelier} onClose={props.onClose} />
+    : <ReservationSessionForm {...props} />
+  return createPortal(fenetre, document.body)
 }
 
 function ReservationSessionForm(props: Props) {
