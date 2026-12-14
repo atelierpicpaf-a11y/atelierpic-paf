@@ -7,8 +7,8 @@ import { kitsHtml, escapeHtml, adresseHtml, desinscriptionHtml, type Reservation
  * Décidé avec l'atelier le 14/12/2026 : rien sur « ce qu'il faut apporter » (Ludivine gère avec les familles).
  */
 
-/** Lien direct « laisser un avis » de la fiche Google. Vide : l'e-mail propose de répondre à la place. */
-export const AVIS_GOOGLE_URL = process.env.AVIS_GOOGLE_URL || ''
+/** Lien direct « laisser un avis » de la fiche Google (donné par l'atelier le 14/12/2026). */
+export const AVIS_GOOGLE_URL = process.env.AVIS_GOOGLE_URL || 'https://g.page/r/CduaCQBuWIIsECE/review'
 
 type Kit = NonNullable<ReservationEmailData['kits']>[number]
 
@@ -76,7 +76,7 @@ export async function sendRappelEmail(d: { email: string; prenom: string; crenea
       </div>
       <p style="margin:0;">Un empêchement ou une question ? Répondez simplement à cet e-mail ou appelez-moi au 06 21 07 35 36.</p>`
   return resend.emails.send({
-    from: EMAIL_FROM, to: d.email, replyTo: ADMIN_EMAIL,
+    from: EMAIL_FROM, to: d.email, bcc: ADMIN_EMAIL, replyTo: ADMIN_EMAIL,
     subject: `📅 C'est dans 2 jours : ${c.titre}`,
     html: cadre(d.email, `À très vite ${escapeHtml(d.prenom)} !`, 'Petit rappel de votre réservation', corps, d.kits),
   })
@@ -90,16 +90,20 @@ export async function sendMerciEmail(d: { email: string; prenom: string; creneau
     : c.pourEnfant
       ? "J'espère que votre enfant est reparti(e) fier(e) de sa création !"
       : "J'espère que vous êtes repartie fière de votre création et que vous avez passé un bon moment !"
-  const avis = AVIS_GOOGLE_URL
-    ? `<p style="margin:0 0 14px;">Une petite faveur : votre avis m'aide énormément à faire connaître l'atelier. Ça prend 1 minute :</p>
-      <p style="margin:0 0 20px;text-align:center;"><a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;padding:14px 26px;border-radius:999px;">⭐ Laisser un avis sur Google</a></p>`
-    : `<p style="margin:0 0 14px;">Une petite faveur : dites-moi en répondant à cet e-mail ce que vous en avez pensé. Vos retours m'aident énormément.</p>`
+  const quoi = c.enfants.length ? `ce que ${listeEnfants(c.enfants)} ${c.enfants.length > 1 ? 'ont' : 'a'} préféré` : c.pourEnfant ? 'ce que votre enfant a préféré' : 'ce que vous avez préféré'
+  const avis = `
+      <div style="background:#FFF2C9;border-radius:16px;padding:20px;margin:22px 0;text-align:center;">
+        <p style="margin:0 0 8px;font-size:18px;font-weight:bold;color:#A82948;">J'ai un petit service à vous demander 🙏</p>
+        <p style="margin:0 0 16px;">L'atelier, c'est moi toute seule. Votre avis sur Google aide d'autres familles de la Vienne et des Deux-Sèvres à me trouver : c'est ce qui me fait vivre. Ça prend 1 minute : choisissez vos étoiles et écrivez une phrase, par exemple ${quoi}.</p>
+        <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;font-size:18px;padding:16px 30px;border-radius:999px;">⭐ Je laisse mon avis</a>
+        <p style="margin:12px 0 0;font-size:14px;color:#6b4a4a;">Merci du fond du cœur, ça compte énormément pour moi.</p>
+      </div>`
   const corps = `
       <p style="margin:0 0 14px;">Bonjour ${escapeHtml(d.prenom)},</p>
       <p style="margin:0 0 14px;">C'est Ludivine ! Merci d'être venu(e)s hier. ${souvenir}</p>
       ${avis}`
   return resend.emails.send({
-    from: EMAIL_FROM, to: d.email, replyTo: ADMIN_EMAIL,
+    from: EMAIL_FROM, to: d.email, bcc: ADMIN_EMAIL, replyTo: ADMIN_EMAIL,
     subject: c.enfants.length
       ? `Merci ${d.prenom} ! Comment ${c.enfants.length > 1 ? 'les enfants ont' : `${c.enfants[0]} a`} trouvé l'atelier ?`
       : c.pourEnfant ? `Merci ${d.prenom} ! Comment s'est passé l'atelier ?` : `Merci ${d.prenom} ! ✨`,
@@ -132,7 +136,7 @@ export async function sendProchainesEmail(d: { email: string; prenom: string; en
       ${blocEnfants}${blocAdultes}
       <p style="margin:18px 0 0;">On peut réserver plusieurs dates en un seul paiement. Une question ? Répondez simplement à cet e-mail.</p>`
   return resend.emails.send({
-    from: EMAIL_FROM, to: d.email, replyTo: ADMIN_EMAIL,
+    from: EMAIL_FROM, to: d.email, bcc: ADMIN_EMAIL, replyTo: ADMIN_EMAIL,
     subject: d.enfants.length ? `Les prochains ateliers pour ${d.enfants[0]}${d.enfants.length > 1 ? ' et compagnie' : ''} 🧵` : 'Les prochaines dates à l’atelier ✨',
     html: cadre(d.email, 'On remet ça ? 🧵', 'Les prochaines dates de l’atelier', corps, d.kits),
   })

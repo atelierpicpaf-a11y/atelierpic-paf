@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { stripe } from '@/lib/stripe/client'
 import { partsParis, creneauFr, finDepuisDescription, jourEtHeureFr } from '@/lib/utils/date-paris'
 import { adresseParDefaut, ADRESSE_JOURNEES_RETRAITES } from '@/lib/data/lieux'
 import { kitsSuggeres } from '@/lib/boutique/suggestions'
@@ -27,6 +28,8 @@ function jourParis(iso: string): number {
 
 interface Evenement {
   cle: string // atelier ou session
+  /** Atelier désactivé dans l'admin ou session annulée : on ne rappelle pas une date qui n'aura pas lieu. */
+  annule: boolean
   debut: string
   fin: string
   creneau: CreneauEmail
@@ -74,14 +77,14 @@ export async function GET(req: Request) {
       if (!a?.date_atelier) return null
       const fin = finDepuisDescription(a.date_atelier, a.description)
       const jh = jourEtHeureFr(a.date_atelier, fin)
-      return { cle: `a:${a.id}`, debut: a.date_atelier, fin: fin || a.date_atelier,
+      return { cle: `a:${a.id}`, annule: !a.actif, debut: a.date_atelier, fin: fin || a.date_atelier,
         creneau: { titre: a.titre, jour: jh.jour, heure: jh.heure, lieu: a.ville, adresse: a.adresse || adresseParDefaut(a.ville), enfants: [], pourEnfant: true } }
     }
     if (r.session_id) {
       const s = sessionPar.get(r.session_id)
       if (!s || s.statut === 'annule') return null
       const jh = jourEtHeureFr(s.date_debut, s.date_fin)
-      return { cle: `s:${s.id}`, debut: s.date_debut, fin: s.date_fin || s.date_debut,
+      return { cle: `s:${s.id}`, annule: false, debut: s.date_debut, fin: s.date_fin || s.date_debut,
         creneau: { titre: s.titre, jour: jh.jour, heure: jh.heure, lieu: s.lieu || s.ville || '', adresse: s.adresse || ADRESSE_JOURNEES_RETRAITES, enfants: [], pourEnfant: false } }
     }
     return null
@@ -106,7 +109,7 @@ export async function GET(req: Request) {
     const apres = aujourdhui - jourParis(ev.fin)
     const ageResaH = (maintenant.getTime() - new Date(r.created_at).getTime()) / 3600000
     const types: Type[] = []
-    if (avant >= 1 && avant <= 2 && ageResaH >= 24) types.push('rappel')
+    if (avant >= 1 && avant <= 2 && ageResaH >= 24 && !ev.annule) types.push('rappel')
     if (apres >= 1 && apres <= 2) types.push('merci')
     if (apres >= 3 && apres <= 5 && !stop.has(email) && !aVenirParEmail.has(email)) types.push('prochaines')
     for (const type of types) {
@@ -147,6 +150,14 @@ export async function GET(req: Request) {
     const masque = g.email.replace(/^(.{2}).*(@.*)$/, '$1***$2')
     const ligne = { type: g.type, email: masque, atelier: `${g.ev.creneau.titre} (${g.ev.creneau.jour})`, enfants, resultat: 'à envoyer' }
     if (g.type === 'prochaines' && enfantsDates.length + adultesDates.length === 0) { ligne.resultat = 'aucune date à proposer'; rapport.push(ligne); continue }
+    // Remboursé dans Stripe (le statut en base ne bouge pas tout seul) : on n'écrit pas, et on note le remboursement
+    const rembourse = await etatRemboursement(g.resas)
+    if (rembourse !== 'non') {
+      ligne.resultat = rembourse === 'oui' ? 'remboursé : rien envoyé' : 'remboursement à vérifier : rien envoyé'
+      if (rembourse === 'oui' && !dry) await db.from('reservations').update({ statut_paiement: 'rembourse' }).in('id', g.resas.map((r) => r.id))
+      rapport.push(ligne)
+      continue
+    }
     if (dry) { rapport.push(ligne); continue }
     try {
       const envie = g.resas.map((r) => /Envie : ([^·]+)/.exec(r.message || '')?.[1]?.trim()).find(Boolean) ?? null
@@ -169,4 +180,24 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ dry, jour: aujourdhui, envois: rapport })
+}
+
+/** 'oui' : paiement entièrement remboursé ; 'partiel' ou erreur de lecture : on s'abstient ('verifier') ; 'non' : on peut écrire. */
+async function etatRemboursement(resas: Reservation[]): Promise<'oui' | 'verifier' | 'non'> {
+  const intents = [...new Set(resas.map((r) => r.stripe_payment_intent_id).filter(Boolean))] as string[]
+  if (intents.length === 0) return 'non' // réservation saisie à la main, sans paiement Stripe
+  try {
+    let tout = true
+    for (const id of intents) {
+      const pi = await stripe.paymentIntents.retrieve(id, { expand: ['latest_charge'] })
+      const charge = typeof pi.latest_charge === 'object' ? pi.latest_charge : null
+      const rembourse = charge?.amount_refunded ?? 0
+      if (rembourse === 0) { tout = false; continue }
+      if (!charge?.refunded) return 'verifier'
+    }
+    return tout ? 'oui' : 'non'
+  } catch (e) {
+    console.error('[cron/emails] lecture Stripe:', e)
+    return 'verifier'
+  }
 }

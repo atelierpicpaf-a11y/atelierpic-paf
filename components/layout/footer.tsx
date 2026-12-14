@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Logo } from '@/components/brand/logo'
+import { COUPS_DE_COEUR, MENTION_AMAZON } from '@/content/coups-de-coeur'
 
 function FooterLink({ href = '#', children }: { href?: string; children: React.ReactNode }) {
   return <Link href={href} style={{ display:'block', fontSize:14, color:'#fde5d4', marginBottom:8, opacity:.9 }}>{children}</Link>
@@ -77,6 +78,9 @@ export function Footer() {
             <span className="h-caveat" style={{ fontSize:22 }}>Fait main en Nouvelle-Aquitaine ✨</span>
           </div>
         </div>
+        {COUPS_DE_COEUR.length > 0 && (
+          <p className="container" style={{ margin: '14px auto 0', fontSize: 10, lineHeight: 1.4, color: '#fde5d4', opacity: 0.55 }}>{MENTION_AMAZON}</p>
+        )}
       </footer>
     </>
   )
