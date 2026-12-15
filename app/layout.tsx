@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { localBusinessJsonLd, personJsonLd, webSiteJsonLd } from '@/lib/seo/json-ld'
 
 export const metadata: Metadata = {
-  title: { template: '%s | L\'atelier Pic & Paf', default: 'L\'atelier Pic & Paf — Ateliers créatifs Poitiers, Vienne (86) & Deux-Sèvres (79)' },
+  title: { template: '%s | Pic & Paf', default: 'Atelier couture et punch needle à Poitiers | Pic & Paf' },
   description: 'Ateliers créatifs à Poitiers et alentours : couture enfants dès 6 ans, journées créatives adultes et retraites créatives weekend à Fontaine-le-Comte (Vienne 86). Punch needle, anniversaires, interventions écoles. Deviens toi aussi une magicienne !',
   metadataBase: new URL('https://atelierpicpaf.fr'),
 }

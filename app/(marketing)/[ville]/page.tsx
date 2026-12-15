@@ -100,14 +100,15 @@ export async function generateMetadata({
   const v = getVilleBySlug(ville)
   if (!v) return { title: 'Ville introuvable' }
 
-  const title = `Atelier couture & créatif à ${v.nom} (${v.dept}) · enfants & adultes, punch needle ⭐`
-  const description =
-    v.metaDescription ??
-    `🧵 Ateliers créatifs à ${v.nom} (${v.codePostal}), ${v.deptNom} : couture enfants dès 6 ans, punch needle, journées créatives adultes, anniversaires, interventions écoles/ALSH. Une activité manuelle et un loisir créatif qui fait pétiller les yeux. Ludivine se déplace — contactez-la !`
+  // Titre ≤ 60 caractères (marque retirée si le nom de ville est trop long), description ≤ 155, sans emoji (validé le 15/12/2026)
+  const base = `Cours de couture et punch needle à ${v.nom} (${v.dept})`
+  const title = base.length + ' | Pic & Paf'.length <= 60 ? `${base} | Pic & Paf` : base
+  const longue = `Cours de couture pour enfants dès 6 ans et adultes à ${v.nom} et alentours : ateliers, punch needle, anniversaires. Réservation en ligne.`
+  const description = longue.length <= 155 ? longue : longue.replace(' et alentours', '').replace(' Réservation en ligne.', '')
   const url = `https://atelierpicpaf.fr/${v.slug}`
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {

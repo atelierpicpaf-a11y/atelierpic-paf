@@ -10,7 +10,7 @@ import { breadcrumbJsonLd, personJsonLd } from '@/lib/seo/json-ld'
 const PAGE_URL = 'https://atelierpicpaf.fr/a-propos'
 
 export const metadata: Metadata = {
-  title: 'Qui est Ludivine ? — L’atelier Pic & Paf, couture créative en Vienne & Deux-Sèvres',
+  title: 'Qui est Ludivine ? Couture en Vienne et Deux-Sèvres',
   description:
     "Fais connaissance avec Ludivine, fondatrice de L'atelier Pic & Paf : couturière passionnée et diplômée (BPJEPS), elle anime des ateliers couture et punch needle pour enfants et adultes, partout en Vienne (86) et Deux-Sèvres (79). Sans jugement, on repart toujours avec sa création.",
   alternates: { canonical: PAGE_URL },

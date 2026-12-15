@@ -12,8 +12,9 @@ export const ideesCadeauxCoutureNoel: Article = {
   emoji: '🎁',
   title: 'Idées cadeaux couture pour Noël, par budget (2026)',
   h1: 'Idées cadeaux couture pour Noël, classées par budget',
+  metaTitle: "Idées cadeaux couture pour Noël, par budget",
   metaDescription:
-    "Quel cadeau couture offrir à Noël ? Des idées classées par budget (moins de 20 €, 20 à 50 €, 50 à 100 €, plus de 100 €) et par niveau, avec des prix relevés en novembre 2026, ce qu'il vaut mieux éviter et les cadeaux de dernière minute.",
+    "Quel cadeau couture offrir à Noël ? Des idées classées par budget, du petit kit à la journée créative, pour les débutantes comme les passionnées.",
   datePublished: '2026-11-03',
   dateModified: '2026-11-04',
   heroImage: {

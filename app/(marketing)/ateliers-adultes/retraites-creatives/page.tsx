@@ -13,8 +13,8 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/ateliers-adultes/retraites-creatives' },
-  title: "Weekend créatif & bien-être à Fontaine-le-Comte — Retraite créative L'atelier Pic & Paf",
-  description: 'Offrez-vous un weekend créatif entre femmes à Fontaine-le-Comte. Ateliers couture, punch needle, détente en pleine nature. 390€ tout inclus, 9 participantes max.',
+  title: 'Retraite créative entre femmes près de Poitiers',
+  description: "Un weekend couture et bien-être dans un gîte à Fontaine-le-Comte : atelier guidé, repas maison, 9 places. 390 € tout compris, en 3× sans frais.",
 }
 
 const INCLUS_RETRAITE = [

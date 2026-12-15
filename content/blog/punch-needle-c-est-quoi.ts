@@ -8,8 +8,9 @@ export const punchNeedleCestQuoi: Article = {
   emoji: '🪡',
   title: "Le punch needle, c'est quoi ? Le guide complet pour débuter",
   h1: "Le punch needle, c'est quoi ?",
+  metaTitle: "Punch needle : c'est quoi ? Guide pour débuter",
   metaDescription:
-    "Punch needle (aiguille magique) : définition, fonctionnement, quelle aiguille, quelle laine, quelle toile, prix, erreurs de débutant et vraie histoire. Le guide de Ludivine.",
+    "Le punch needle expliqué simplement : aiguille, laine, toile, premiers points pas à pas et erreurs à éviter. Le guide d'une animatrice d'ateliers.",
   datePublished: '2026-06-13',
   dateModified: '2026-11-02',
   heroImage: {

@@ -14,8 +14,8 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/ateliers-adultes/journees-creatives' },
-  title: 'Journée créative Poitiers · Atelier couture & punch needle adulte à Fontaine-le-Comte (86)',
-  description: '🧵 Journée créative à Poitiers (Fontaine-le-Comte, Vienne 86) : une journée entière de couture ou punch needle, tout compris (matériel, repas, café). 90€ seule ou 150€ à deux. 8 places max. Réservation en ligne, paiement 3× sans frais avec Klarna.',
+  title: 'Journée créative couture près de Poitiers',
+  description: "Une journée de couture ou de punch needle à Fontaine-le-Comte, à 5 min de Poitiers : 10h-17h, repas compris, 8 places. 90 €, ou 150 € à deux.",
 }
 
 const PROGRAMME = [

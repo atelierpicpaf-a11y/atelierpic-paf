@@ -12,7 +12,7 @@ import { DoodleSpool, DoodleScissors, DoodleFlower, DoodleNeedle } from '@/compo
 const PAGE_URL = 'https://atelierpicpaf.fr/blog'
 
 export const metadata: Metadata = {
-  title: 'Blog couture & créatif — conseils, astuces & idées | L’atelier Pic & Paf',
+  title: 'Blog couture et punch needle : conseils et idées',
   description:
     "🧵 Le blog de L'atelier Pic & Paf : le punch needle expliqué, à quel âge débuter la couture, idées d'activités créatives pour les enfants en Vienne, conseils pour bien commencer à coudre. Des réponses simples par Ludivine.",
   alternates: { canonical: PAGE_URL },

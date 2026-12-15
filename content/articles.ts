@@ -28,6 +28,8 @@ export interface Article {
   slug: string
   emoji: string
   title: string
+  /** Titre pour Google (≤ 48 caractères : « | Pic & Paf » est ajouté). Sinon `title`. */
+  metaTitle?: string
   h1: string
   chapo: string
   sections: ArticleSection[]
