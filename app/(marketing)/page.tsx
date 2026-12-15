@@ -19,7 +19,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 
 // Mots du texte d'accueil animés un par un (classe .hero-pop dans styles/globals.css)
-const HERO_MOTS = ['Ateliers', 'de', 'couture', 'et', 'de', 'punch', 'needle']
+const HERO_MOTS = ['Ateliers', 'couture', 'et', 'punch', 'needle']
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -74,7 +74,7 @@ export default async function HomePage() {
           <div style={{ marginBottom:24 }}>
             <span className="slogan" style={{ fontSize:'clamp(36px,5.5vw,62px)' }}>Deviens toi aussi une magicienne&nbsp;!</span>
           </div>
-          {/* Titre principal de la page (H1) : le texte animé « Ateliers de couture et de punch needle » + la zone */}
+          {/* Titre principal de la page (H1) : le texte animé « Ateliers couture et punch needle » + la zone */}
           <h1 className="h-fredoka" style={{ fontSize:'clamp(24px,2.6vw,32px)', fontWeight:700, color:'var(--framboise)', maxWidth:680, margin:'0 auto 12px', lineHeight:1.2 }}>
             <span className="hero-pop">
               {HERO_MOTS.map((m, i) => (
