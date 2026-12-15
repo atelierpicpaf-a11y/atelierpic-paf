@@ -11,6 +11,7 @@ import { createClient } from '@/lib/supabase/server'
 import { partsParis } from '@/lib/utils/date-paris'
 import { kitsSuggeres } from '@/lib/boutique/suggestions'
 import type { Metadata } from 'next'
+import { PresseBand } from '@/components/sections/presse-band'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/ateliers-enfants' },
@@ -68,7 +69,7 @@ export default async function AteliersEnfantsPage() {
         <div className="container" style={{ marginTop:20, display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(280px, 1fr))', gap:40, alignItems:'center' }}>
           <div>
             <span className="h-caveat" style={{ fontSize:28, color:'var(--framboise)' }}>~ Dès 6 ans ~</span>
-            <h1 className="sticker-title" style={{ fontSize:'clamp(44px,6vw,76px)', textAlign:'left', margin:'8px 0 14px' }}>Ateliers<br/>créatifs</h1>
+            <h1 className="sticker-title" style={{ fontSize:'clamp(44px,6vw,76px)', textAlign:'left', margin:'8px 0 14px' }}>Ateliers{' '}<br/>créatifs</h1>
             <h2 className="h-fredoka" style={{ fontSize:'clamp(20px,2.6vw,28px)', color:'var(--framboise)', margin:'0 0 8px', fontWeight:600 }}>
               Atelier couture &amp; punch needle pour enfants et adultes
             </h2>
@@ -115,6 +116,8 @@ export default async function AteliersEnfantsPage() {
 
       {/* « Noël approche… » jusqu'au 25 décembre au soir (heure de Paris), puis « Une idée cadeau ? » */}
       <BonCadeauBand avantNoel={avantNoel()} ateliers={ateliers ?? []} prixKitMinCentimes={prixKitMin} />
+
+      <PresseBand />
 
       <EnfantsFilters ateliers={ateliers ?? []} />
 

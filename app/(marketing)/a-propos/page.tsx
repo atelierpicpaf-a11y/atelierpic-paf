@@ -6,6 +6,7 @@ import { CrossPromo } from '@/components/sections/cross-promo'
 import { DoodleSpool, DoodleHeart, DoodleFlower } from '@/components/brand/doodles'
 import { JsonLd } from '@/components/seo/json-ld'
 import { breadcrumbJsonLd, personJsonLd } from '@/lib/seo/json-ld'
+import { PresseBand } from '@/components/sections/presse-band'
 
 const PAGE_URL = 'https://atelierpicpaf.fr/a-propos'
 
@@ -93,6 +94,8 @@ export default function AProposPage() {
       </section>
 
       {/* APPROCHE */}
+      <PresseBand />
+
       <section style={{ padding: '70px 0', background: 'var(--creme)' }}>
         <div className="container" style={{ maxWidth: 780 }}>
           <SectionTitle kicker="Ma façon de faire" align="center">L&apos;atelier qui vient à toi</SectionTitle>

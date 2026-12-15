@@ -93,7 +93,7 @@ export default function WeekendBienEtreLocalPage() {
           <AnimateOnScroll variant="fade-in" className="anim-hero-slow">
             <span className="h-caveat" style={{ fontSize: 28, color: 'var(--framboise)' }}>~ Pas besoin de partir loin ~</span>
             <h1 className="sticker-title" style={{ fontSize: 'clamp(40px, 6vw, 72px)', margin: '14px 0 22px', lineHeight: 1.05 }}>
-              Weekend bien-être<br/>à 5 min de Poitiers
+              Weekend bien-être{' '}<br/>à 5 min de Poitiers
             </h1>
             <p style={{ fontSize: 19, color: 'var(--framboise)', fontWeight: 600, marginBottom: 26, opacity: 0.88 }}>
               Couture, bien-être, repas maison à Fontaine-le-Comte (Vienne 86). 3 jours pour souffler.

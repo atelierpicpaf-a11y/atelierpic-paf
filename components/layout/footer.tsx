@@ -2,8 +2,11 @@ import Link from 'next/link'
 import { Logo } from '@/components/brand/logo'
 import { COUPS_DE_COEUR, MENTION_AMAZON } from '@/content/coups-de-coeur'
 
-function FooterLink({ href = '#', children }: { href?: string; children: React.ReactNode }) {
-  return <Link href={href} style={{ display:'block', fontSize:14, color:'#fde5d4', marginBottom:8, opacity:.9 }}>{children}</Link>
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const style = { display:'block', fontSize:14, color:'#fde5d4', marginBottom:8, opacity:.9 } as const
+  // Liens externes (e-mail, téléphone, Instagram) : balise <a> simple, jamais « # »
+  if (/^(mailto:|tel:|https?:)/.test(href)) return <a href={href} style={style} {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>{children}</a>
+  return <Link href={href} style={style}>{children}</Link>
 }
 
 export function Footer() {
@@ -61,9 +64,9 @@ export function Footer() {
           <div>
             <h5 className="h-fredoka" style={{ fontSize:16, color:'var(--creme)', margin:'0 0 14px' }}>Contact</h5>
             <FooterLink href="/a-propos">Qui est Ludivine ?</FooterLink>
-            <FooterLink>atelierpicpaf@gmail.com</FooterLink>
-            <FooterLink>06 21 07 35 36</FooterLink>
-            <FooterLink>@atelier_picpaf</FooterLink>
+            <FooterLink href="mailto:atelierpicpaf@gmail.com">atelierpicpaf@gmail.com</FooterLink>
+            <FooterLink href="tel:+33621073536">06 21 07 35 36</FooterLink>
+            <FooterLink href="https://www.instagram.com/atelier_picpaf/">@atelier_picpaf</FooterLink>
           </div>
           <div>
             <h5 className="h-fredoka" style={{ fontSize:16, color:'var(--creme)', margin:'0 0 14px' }}>Légal</h5>

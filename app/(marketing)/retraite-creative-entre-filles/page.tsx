@@ -93,7 +93,7 @@ export default function EntreFillesPage() {
           <AnimateOnScroll variant="fade-in" className="anim-hero-slow">
             <span className="h-caveat" style={{ fontSize: 28, color: 'var(--framboise)' }}>~ Un weekend rien qu&apos;à nous ~</span>
             <h1 className="sticker-title" style={{ fontSize: 'clamp(40px, 6vw, 72px)', margin: '14px 0 22px', lineHeight: 1.05 }}>
-              Retraite créative<br/>entre filles
+              Retraite créative{' '}<br/>entre filles
             </h1>
             <p style={{ fontSize: 19, color: 'var(--framboise)', fontWeight: 600, marginBottom: 26, opacity: 0.88 }}>
               3 jours pour souffler entre amies. Couture, bien-être, repas maison, gîte. À 5 min de Poitiers.

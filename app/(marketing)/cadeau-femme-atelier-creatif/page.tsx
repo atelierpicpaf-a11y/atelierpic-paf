@@ -95,7 +95,7 @@ export default function CadeauFemmePage() {
           <AnimateOnScroll variant="fade-in" className="anim-hero-slow">
             <span className="h-caveat" style={{ fontSize: 28, color: 'var(--framboise)' }}>~ Le cadeau qu&apos;elle n&apos;aura pas chez Sephora ~</span>
             <h1 className="sticker-title" style={{ fontSize: 'clamp(40px, 6vw, 72px)', margin: '14px 0 22px', lineHeight: 1.05 }}>
-              Cadeau femme<br/>original
+              Cadeau femme{' '}<br/>original
             </h1>
             <p style={{ fontSize: 19, color: 'var(--framboise)', fontWeight: 600, marginBottom: 26, opacity: 0.88 }}>
               Une journée créative à offrir : couture, punch needle, repas inclus.

@@ -75,7 +75,7 @@ export default async function JourneesCreativesPage() {
         <div className="container" style={{ position:'relative', padding:'80px 28px 100px', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(300px, 1fr))', gap:40, alignItems:'center' }}>
           <div>
             <span className="badge" style={{ background:'var(--menthe)', color:'#1a4a42', marginBottom:20 }}>Journée créative</span>
-            <h1 className="sticker-title" style={{ fontSize:'clamp(44px,6vw,72px)', textAlign:'left', margin:'12px 0 12px' }}>Journée<br/>créative</h1>
+            <h1 className="sticker-title" style={{ fontSize:'clamp(44px,6vw,72px)', textAlign:'left', margin:'12px 0 12px' }}>Journée{' '}<br/>créative</h1>
             <p style={{ fontSize:18, color:'var(--framboise)', fontWeight:600, marginBottom:18, opacity:.85 }}>à Fontaine-le-Comte, 5 min de Poitiers (Vienne 86)</p>
             <p style={{ fontSize:18, maxWidth:520, lineHeight:1.6, opacity:.85, marginBottom:28 }}>
               Une journée entière pour vous offrir une parenthèse. Projets guidés ou carte blanche, dans une ambiance chaleureuse.
