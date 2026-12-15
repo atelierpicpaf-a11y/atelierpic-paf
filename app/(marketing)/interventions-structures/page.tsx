@@ -1,3 +1,4 @@
+import { PresseBand } from '@/components/sections/presse-band'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -184,6 +185,8 @@ export default function InterventionsPage() {
       <div className="stripes-band" />
 
       {/* PUBLICS */}
+      <PresseBand />
+
       <section style={{ padding: '80px 0', background: 'var(--creme-pale)' }}>
         <div className="container" style={{ maxWidth: 1040 }}>
           <SectionTitle kicker="Pour qui j'interviens" align="center">

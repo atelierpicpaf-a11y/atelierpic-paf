@@ -101,7 +101,7 @@ export default function DebutantePage() {
           <AnimateOnScroll variant="fade-in" className="anim-hero-slow">
             <span className="h-caveat" style={{ fontSize: 28, color: 'var(--framboise)' }}>~ Tu n&apos;as jamais cousu ? Parfait. ~</span>
             <h1 className="sticker-title" style={{ fontSize: 'clamp(40px, 6vw, 72px)', margin: '14px 0 22px', lineHeight: 1.05 }}>
-              Journée créative<br/>débutante
+              Journée créative{' '}<br/>débutante
             </h1>
             <p style={{ fontSize: 19, color: 'var(--framboise)', fontWeight: 600, marginBottom: 26, opacity: 0.88 }}>
               Couture &amp; punch needle accessibles à toutes. Aucun niveau requis.

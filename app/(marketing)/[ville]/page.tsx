@@ -13,6 +13,7 @@ import { VILLES, getVilleBySlug, getNearby, type Ville } from '@/content/villes'
 import { ACTUS, getActusByVille, type Actu } from '@/content/actus'
 import { ActuList } from '@/components/actus/actu-card'
 import villesDataJson from '@/content/villes-data.json'
+import { PresseBand } from '@/components/sections/presse-band'
 
 // ────────────────────────────────────────────────────────────────
 // Type des données enrichies INSEE
@@ -359,6 +360,9 @@ export default async function VillePage({ params }: { params: Promise<Params> })
           </div>
         </section>
       )}
+
+      {/* Article de presse sur cette commune (content/presse.ts) */}
+      <PresseBand commune={v.slug} />
 
       {/* ───────── NOUVEAU : VILLE EN CHIFFRES (INSEE) ───────── */}
       {data && (

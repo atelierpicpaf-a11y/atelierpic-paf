@@ -101,7 +101,7 @@ export default function SeReconnecterPage() {
           <AnimateOnScroll variant="fade-in" className="anim-hero-slow">
             <span className="h-caveat" style={{ fontSize: 28, color: 'var(--framboise)' }}>~ Pour les liens qui se distendent ~</span>
             <h1 className="sticker-title" style={{ fontSize: 'clamp(40px, 6vw, 72px)', margin: '14px 0 22px', lineHeight: 1.05 }}>
-              Se reconnecter<br/>avec ma fille
+              Se reconnecter{' '}<br/>avec ma fille
             </h1>
             <p style={{ fontSize: 19, color: 'var(--framboise)', fontWeight: 600, marginBottom: 26, opacity: 0.88 }}>
               Une journée à deux pour retrouver le lien. À 5 min de Poitiers (Vienne 86).

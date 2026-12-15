@@ -17,6 +17,7 @@ import { ActuList } from '@/components/actus/actu-card'
 import { ACTUS } from '@/content/actus'
 import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
+import { PresseBand } from '@/components/sections/presse-band'
 
 // Mots du texte d'accueil animés un par un (classe .hero-pop dans styles/globals.css)
 const HERO_MOTS = ['Ateliers', 'couture', 'et', 'punch', 'needle']
@@ -105,6 +106,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <PresseBand />
 
       {/* ATELIERS ENFANTS */}
       <section style={{ padding:'100px 0 80px', background:'var(--creme)' }}>

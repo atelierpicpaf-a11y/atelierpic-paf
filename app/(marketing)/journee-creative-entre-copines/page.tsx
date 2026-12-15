@@ -100,7 +100,7 @@ export default function EntreCopinesPage() {
           <AnimateOnScroll variant="fade-in" className="anim-hero-slow">
             <span className="h-caveat" style={{ fontSize: 28, color: 'var(--framboise)' }}>~ Pour les sorties entre filles ~</span>
             <h1 className="sticker-title" style={{ fontSize: 'clamp(40px, 6vw, 72px)', margin: '14px 0 22px', lineHeight: 1.05 }}>
-              Journée entre<br/>copines
+              Journée entre{' '}<br/>copines
             </h1>
             <p style={{ fontSize: 19, color: 'var(--framboise)', fontWeight: 600, marginBottom: 26, opacity: 0.88 }}>
               Couture &amp; punch needle à 5 min de Poitiers. Repas inclus. Rires garantis.
