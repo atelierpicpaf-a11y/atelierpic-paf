@@ -6,6 +6,7 @@ import { breadcrumbJsonLd } from '@/lib/seo/json-ld'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/tuto-video' },
   title: 'Tutos vidéos couture & punch needle — L\'atelier Pic & Paf',
   description: '🎬 Suis pas à pas les tutos vidéo des coffrets créatifs Pic & Paf : couture, punch needle, projets accessibles dès la débutante. Gratuit, en français, expliqué par Ludivine.',
   openGraph: {
