@@ -5,12 +5,15 @@ import { SectionTitle } from '@/components/sections/section-title'
 import { JourneesDatesGrid } from '@/components/sections/journees-dates-grid'
 import { KlarnaBadge } from '@/components/sections/klarna-badge'
 import { JsonLd } from '@/components/seo/json-ld'
-import { serviceJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld'
+import { serviceJsonLd, breadcrumbJsonLd, faqPageJsonLd } from '@/lib/seo/json-ld'
+import { FaqVisible } from '@/components/sections/faq-visible'
+import { FAQ_JOURNEES } from '@/content/faq-adultes'
 import { createClient } from '@/lib/supabase/server'
 import { JOURNEES_CONFIG } from '@/lib/data/defaults'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/ateliers-adultes/journees-creatives' },
   title: 'Journée créative Poitiers · Atelier couture & punch needle adulte à Fontaine-le-Comte (86)',
   description: '🧵 Journée créative à Poitiers (Fontaine-le-Comte, Vienne 86) : une journée entière de couture ou punch needle, tout compris (matériel, repas, café). 90€ seule ou 150€ à deux. 8 places max. Réservation en ligne, paiement 3× sans frais avec Klarna.',
 }
@@ -62,6 +65,7 @@ export default async function JourneesCreativesPage() {
             { name: 'Ateliers adultes', url: 'https://atelierpicpaf.fr/ateliers-adultes/journees-creatives' },
             { name: 'Journées créatives', url: 'https://atelierpicpaf.fr/ateliers-adultes/journees-creatives' },
           ]),
+          faqPageJsonLd(FAQ_JOURNEES),
         ]}
       />
       {/* HERO */}
@@ -266,6 +270,8 @@ export default async function JourneesCreativesPage() {
           </div>
         </div>
       </section>
+
+      <FaqVisible kicker="Tout savoir avant de réserver" titre="Journée créative près de Poitiers : vos questions" items={FAQ_JOURNEES} />
 
       {/* CTA FINAL */}
       <section style={{ padding:'80px 0', background:'var(--creme)', textAlign:'center' }}>

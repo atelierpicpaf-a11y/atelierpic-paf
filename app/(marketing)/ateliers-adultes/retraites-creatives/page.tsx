@@ -3,13 +3,16 @@ import { SectionTitle } from '@/components/sections/section-title'
 import { RetraitesDatesGrid } from '@/components/sections/retraites-dates-grid'
 import { KlarnaBadge } from '@/components/sections/klarna-badge'
 import { JsonLd } from '@/components/seo/json-ld'
-import { serviceJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld'
+import { serviceJsonLd, breadcrumbJsonLd, faqPageJsonLd } from '@/lib/seo/json-ld'
+import { FaqVisible } from '@/components/sections/faq-visible'
+import { FAQ_RETRAITES } from '@/content/faq-adultes'
 import { RETRAITES_CONFIG } from '@/lib/data/defaults'
 import { createClient } from '@/lib/supabase/server'
 import { AnimateOnScroll } from '@/components/ui/animate-on-scroll'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/ateliers-adultes/retraites-creatives' },
   title: "Weekend créatif & bien-être à Fontaine-le-Comte — Retraite créative L'atelier Pic & Paf",
   description: 'Offrez-vous un weekend créatif entre femmes à Fontaine-le-Comte. Ateliers couture, punch needle, détente en pleine nature. 390€ tout inclus, 9 participantes max.',
 }
@@ -94,6 +97,7 @@ export default async function RetraitesCreativesPage() {
             { name: 'Ateliers adultes', url: 'https://atelierpicpaf.fr/ateliers-adultes/retraites-creatives' },
             { name: 'Retraites créatives', url: 'https://atelierpicpaf.fr/ateliers-adultes/retraites-creatives' },
           ]),
+          faqPageJsonLd(FAQ_RETRAITES),
         ]}
       />
       {/* HERO POSÉ */}
@@ -478,6 +482,8 @@ export default async function RetraitesCreativesPage() {
           </AnimateOnScroll>
         </div>
       </section>
+
+      <FaqVisible kicker="Tout savoir avant de réserver" titre="Retraite créative près de Poitiers : vos questions" items={FAQ_RETRAITES} />
 
       {/* CTA FINAL */}
       <section style={{ padding:'80px 0', background:'var(--framboise)', color:'var(--creme)' }}>

@@ -33,8 +33,8 @@ export function Footer() {
           <div>
             <h5 className="h-fredoka" style={{ fontSize:16, color:'var(--creme)', margin:'0 0 14px' }}>Pages Poitiers</h5>
             <FooterLink href="/poitiers">Atelier créatif Poitiers</FooterLink>
-            <FooterLink href="/journee-creative-poitiers">Journée créative Poitiers</FooterLink>
-            <FooterLink href="/retraite-creative-poitiers">Retraite créative Poitiers</FooterLink>
+            <FooterLink href="/ateliers-adultes/journees-creatives">Journée créative Poitiers</FooterLink>
+            <FooterLink href="/ateliers-adultes/retraites-creatives">Retraite créative Poitiers</FooterLink>
           </div>
           <div>
             <h5 className="h-fredoka" style={{ fontSize:16, color:'var(--creme)', margin:'0 0 14px' }}>Vienne (86)</h5>

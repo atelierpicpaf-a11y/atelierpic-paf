@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/seo/json-ld'
 import { contactPageJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/contact' },
   title: 'Contact',
   description: 'Contactez L\'atelier Pic & Paf pour une inscription, un devis ou toute question sur nos ateliers couture.',
 }

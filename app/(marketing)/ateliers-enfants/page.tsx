@@ -13,6 +13,7 @@ import { kitsSuggeres } from '@/lib/boutique/suggestions'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/ateliers-enfants' },
   title: 'Atelier couture et punch needle · Enfants dès 6 ans et adultes ⭐',
   description: '🧵 Atelier couture et punch needle pour enfants dès 6 ans et adultes : cours hebdomadaires, stages de vacances, anniversaires créatifs, journées créatives. Vienne (86) et Deux-Sèvres (79) : Poitiers, Vouillé, Fontaine-le-Comte, Châtellerault, Niort.',
 }

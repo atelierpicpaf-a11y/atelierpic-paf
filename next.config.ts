@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
       { source: '/atelier-couture-adulte', destination: '/ateliers-adultes/journees-creatives', permanent: true },
       { source: '/journee-couture', destination: '/ateliers-adultes/journees-creatives', permanent: true },
       { source: '/retraite-couture', destination: '/ateliers-adultes/retraites-creatives', permanent: true },
+      // Pages en double fusionnées le 15/12/2026 (FAQ reprise dans les pages avec les dates)
+      { source: '/journee-creative-poitiers', destination: '/ateliers-adultes/journees-creatives', permanent: true },
+      { source: '/retraite-creative-poitiers', destination: '/ateliers-adultes/retraites-creatives', permanent: true },
       // Anniversaires
       { source: '/anniversaire-couture', destination: '/anniversaire-couture-enfant', permanent: true },
       // Note : pas de redirection www → apex ici. Vercel gère ça
