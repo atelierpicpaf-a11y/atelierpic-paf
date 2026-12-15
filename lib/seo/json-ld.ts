@@ -33,7 +33,8 @@ export const BUSINESS_IDENTITY = {
   addressRegion: 'Nouvelle-Aquitaine',
   addressCountry: 'FR',
   instagram: 'https://www.instagram.com/atelier_picpaf/',
-  facebook: 'https://www.facebook.com/profile.php?id=100063693513024',
+  // Nouveau compte Facebook de l'atelier (donné le 15/12/2026)
+  facebook: 'https://www.facebook.com/profile.php?id=61596927666662',
   googleBusinessProfile: 'https://maps.app.goo.gl/XXzDFzLEFNSjmNy79',
   googleReviewUrl: 'https://g.page/r/CduaCQBuWIIsECE/review',
   areasServed: [
@@ -58,6 +59,7 @@ export function localBusinessJsonLd() {
     '@type': ['LocalBusiness', 'EducationalOrganization'],
     '@id': `${SITE_URL}/#organization`,
     name: b.name,
+    alternateName: ['Pic & Paf', 'Picpaf', 'Atelier Pic et Paf', 'Atelier Pic & Paf'],
     legalName: b.legalName,
     url: SITE_URL,
     logo: `${SITE_URL}/images/brand/logo-og.png`,
@@ -284,6 +286,7 @@ export function webSiteJsonLd() {
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: "L'atelier Pic & Paf",
+    alternateName: ['Pic & Paf', 'Picpaf', 'Atelier Pic et Paf'],
     inLanguage: 'fr-FR',
     publisher: { '@id': `${SITE_URL}/#organization` },
   }

@@ -12,8 +12,9 @@ export const machineACoudreEnfant: Article = {
   emoji: '🧵',
   title: 'Machine à coudre enfant : dès quel âge, laquelle choisir ?',
   h1: 'Machine à coudre enfant : à partir de quel âge, et laquelle choisir ?',
+  metaTitle: "Machine à coudre enfant : dès quel âge ?",
   metaDescription:
-    "Machine à coudre pour enfant : à partir de quel âge (6, 8, 10 ans), jouet ou vraie machine, modèles et prix relevés en novembre 2026, sécurité, premiers projets. Les conseils de Ludivine.",
+    "À quel âge coudre à la machine, jouet ou vraie machine, modèles et prix relevés, sécurité : les repères d'une animatrice d'ateliers couture.",
   datePublished: '2026-06-13',
   dateModified: '2026-11-03',
   heroImage: {

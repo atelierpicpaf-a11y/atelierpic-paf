@@ -13,8 +13,9 @@ export const cadeauCreatifEnfant: Article = {
   emoji: '🧵',
   title: "Cadeau créatif enfant 6-12 ans : les idées selon l'âge (2026)",
   h1: "Cadeau créatif pour un enfant de 6 à 12 ans : les idées selon l'âge",
+  metaTitle: "Cadeau créatif enfant 6-12 ans : idées par âge",
   metaDescription:
-    "Quel cadeau créatif offrir à un enfant de 6 à 12 ans ? Les idées selon l'âge (couture, broderie, punch needle, tissage, crochet, machine), ce que veut dire l'âge sur la boîte, la sécurité et des prix relevés en novembre 2026.",
+    "Quel cadeau créatif offrir à un enfant de 6 à 12 ans ? Des idées selon l'âge : couture, broderie, punch needle, kits et ateliers à offrir.",
   datePublished: '2026-11-03',
   dateModified: '2026-11-04',
   heroImage: {

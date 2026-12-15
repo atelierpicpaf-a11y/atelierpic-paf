@@ -93,15 +93,15 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     ? [{ url: `${SITE}${a.ogImage}`, width: 1200, height: 630, alt: a.h1 }]
     : a.heroImage ? [{ url: `${SITE}${a.heroImage.src}`, width: a.heroImage.width, height: a.heroImage.height, alt: a.heroImage.alt }] : undefined
   return {
-    title: a.title,
+    title: a.metaTitle ?? a.title,
     description: a.metaDescription,
     alternates: { canonical: url },
     openGraph: {
-      title: a.title, description: a.metaDescription, url, siteName: "L'atelier Pic & Paf", locale: 'fr_FR', type: 'article',
+      title: a.metaTitle ?? a.title, description: a.metaDescription, url, siteName: "L'atelier Pic & Paf", locale: 'fr_FR', type: 'article',
       ...(og && { images: og }),
       ...(a.datePublished && { publishedTime: a.datePublished, modifiedTime: a.dateModified ?? a.datePublished }),
     },
-    twitter: { card: 'summary_large_image', title: a.title, description: a.metaDescription, ...(og && { images: [og[0].url] }) },
+    twitter: { card: 'summary_large_image', title: a.metaTitle ?? a.title, description: a.metaDescription, ...(og && { images: [og[0].url] }) },
   }
 }
 

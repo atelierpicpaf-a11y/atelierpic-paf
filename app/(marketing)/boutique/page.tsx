@@ -10,7 +10,7 @@ import type { Produit, VarianteProduit } from '@/types/supabase'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Boutique — Coffrets créatifs DIY couture & punch needle | L\'atelier Pic & Paf',
+  title: 'Boutique : coffrets DIY couture et punch needle',
   description: '🎁 Les coffrets créatifs DIY de Ludivine : tout le matériel + un tuto vidéo offert pour coudre toi-même. Bandeau, chouchou, marque-page, lingettes lavables. Livraison Mondial Relay, paiement 3× sans frais Klarna.',
   alternates: { canonical: 'https://atelierpicpaf.fr/boutique' },
   openGraph: {

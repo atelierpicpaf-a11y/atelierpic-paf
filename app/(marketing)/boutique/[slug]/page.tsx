@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const url = `https://atelierpicpaf.fr/boutique/${produit.slug}`
   const description = produit.description || `Coffret créatif ${produit.nom} avec tuto vidéo offert. L'atelier Pic & Paf.`
   return {
-    title: `${produit.nom} — Coffret créatif DIY | L'atelier Pic & Paf`,
+    title: `${produit.nom.trim()} : coffret créatif DIY`,
     description,
     alternates: { canonical: url },
     openGraph: { title: produit.nom, description, url, type: 'website', images: produit.image_principale ? [produit.image_principale] : [] },

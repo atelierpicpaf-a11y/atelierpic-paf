@@ -23,8 +23,9 @@ const HERO_MOTS = ['Ateliers', 'couture', 'et', 'punch', 'needle']
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  title: "Ateliers créatifs à Poitiers · Couture, punch needle, journées et retraites",
-  description: "🧵 Atelier créatif Poitiers : couture enfants dès 6 ans en Vienne (86) et Deux-Sèvres (79), journées créatives et retraites weekend pour adultes à Fontaine-le-Comte (5 min de Poitiers). Punch needle, anniversaires, interventions écoles. Réservation en ligne, paiement 3× sans frais.",
+  // Titre ≤ 60 et description ≤ 155 caractères, sans emoji (validé le 15/12/2026)
+  title: { absolute: 'Atelier couture et punch needle à Poitiers | Pic & Paf' },
+  description: 'Ateliers couture et punch needle pour enfants dès 6 ans et adultes en Vienne et Deux-Sèvres. Journées et retraites créatives près de Poitiers.',
 }
 
 export default async function HomePage() {
