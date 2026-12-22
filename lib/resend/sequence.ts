@@ -20,8 +20,6 @@ export interface CreneauEmail {
   adresse: string | null
   /** Prénoms des enfants inscrits (peut être vide : anciennes réservations sans prénom). */
   enfants: string[]
-  /** Atelier enfant (sinon journée ou retraite adulte). */
-  pourEnfant: boolean
 }
 
 export interface ProchaineDate {
@@ -83,36 +81,27 @@ export async function sendRappelEmail(d: { email: string; prenom: string; crenea
 }
 
 // ── Le lendemain : merci + avis Google ──
-export async function sendMerciEmail(d: { email: string; prenom: string; creneau: CreneauEmail; kits: Kit[] }) {
-  const c = d.creneau
-  const souvenir = c.enfants.length
-    ? `J'espère que ${listeEnfants(c.enfants)} ${c.enfants.length > 1 ? 'sont repartis fiers de leurs créations' : 'est reparti(e) fier(e) de sa création'} !`
-    : c.pourEnfant
-      ? "J'espère que votre enfant est reparti(e) fier(e) de sa création !"
-      : "J'espère que vous êtes repartie fière de votre création et que vous avez passé un bon moment !"
-  const quoi = c.enfants.length ? `ce que ${listeEnfants(c.enfants)} ${c.enfants.length > 1 ? 'ont' : 'a'} préféré` : c.pourEnfant ? 'ce que votre enfant a préféré' : 'ce que vous avez préféré'
+export async function sendMerciEmail(d: { email: string; prenom: string; kits: Kit[] }) {
   const avis = `
       <div style="background:#FFFAF0;border:2px dashed rgba(200,54,92,.25);border-radius:16px;padding:18px 20px;margin:22px 0;text-align:center;">
-        <p style="margin:0 0 14px;">Si l'atelier vous a plu, un petit avis sur Google aide d'autres familles à me trouver. Une phrase suffit, par exemple ${quoi}.</p>
+        <p style="margin:0 0 14px;">Si l'atelier vous a plu, un petit avis sur Google aide d'autres personnes à me trouver. Une phrase suffit, par exemple ce que vous avez préféré.</p>
         <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;text-decoration:none;font-size:26px;letter-spacing:4px;margin:0 0 10px;">⭐⭐⭐⭐⭐</a><br>
         <a href="${AVIS_GOOGLE_URL}" style="display:inline-block;background:#C8365C;color:#fff;text-decoration:none;font-weight:bold;padding:13px 24px;border-radius:999px;">Laisser un avis</a>
         <p style="margin:14px 0 0;">Merci beaucoup !</p>
       </div>`
   const corps = `
       <p style="margin:0 0 14px;">Bonjour ${escapeHtml(d.prenom)},</p>
-      <p style="margin:0 0 14px;">C'est Ludivine ! Merci d'être venu(e)s hier. ${souvenir}</p>
+      <p style="margin:0 0 14px;">C'est Ludivine ! Merci d'être venu(e)s hier. J'espère que vous avez passé un bon moment !</p>
       ${avis}`
   return resend.emails.send({
     from: EMAIL_FROM, to: d.email, bcc: ADMIN_EMAIL, replyTo: ADMIN_EMAIL,
-    subject: c.enfants.length
-      ? `Merci ${d.prenom} ! Comment ${c.enfants.length > 1 ? 'les enfants ont' : `${c.enfants[0]} a`} trouvé l'atelier ?`
-      : c.pourEnfant ? `Merci ${d.prenom} ! Comment s'est passé l'atelier ?` : `Merci ${d.prenom} ! ✨`,
+    subject: `Merci ${d.prenom} ! Comment s'est passé l'atelier ?`,
     html: cadre(d.email, `Merci ${escapeHtml(d.prenom)} ! 🧵`, "C'était un plaisir de vous accueillir", corps, d.kits),
   })
 }
 
 // ── 3 à 4 jours après : les prochaines dates ──
-export async function sendProchainesEmail(d: { email: string; prenom: string; enfants: string[]; pourEnfant: boolean; enfantsDates: ProchaineDate[]; adultesDates: ProchaineDate[]; kits: Kit[] }) {
+export async function sendProchainesEmail(d: { email: string; prenom: string; enfantsDates: ProchaineDate[]; adultesDates: ProchaineDate[]; kits: Kit[] }) {
   const carte = (p: ProchaineDate) => `
         <a href="${p.url}" style="display:block;text-decoration:none;color:#2A1313;background:#FFFAF0;border:2px solid #F5C5C5;border-radius:14px;padding:12px 16px;margin:0 0 10px;">
           <strong style="color:#C8365C;">${escapeHtml(p.quand)}</strong><br>
@@ -123,21 +112,16 @@ export async function sendProchainesEmail(d: { email: string; prenom: string; en
       <p style="margin:22px 0 10px;font-size:18px;font-weight:bold;color:#C8365C;">Les prochains ateliers enfants</p>
       ${d.enfantsDates.map(carte).join('')}` : ''
   const blocAdultes = d.adultesDates.length ? `
-      <p style="margin:22px 0 10px;font-size:18px;font-weight:bold;color:#C8365C;">Et pour vous : journées et retraites créatives</p>
+      <p style="margin:22px 0 10px;font-size:18px;font-weight:bold;color:#C8365C;">Les journées et retraites créatives</p>
       ${d.adultesDates.map(carte).join('')}` : ''
-  const intro = d.enfants.length
-    ? `Si ${listeEnfants(d.enfants)} ${d.enfants.length > 1 ? 'ont' : 'a'} envie de recommencer, voici les prochaines dates. Les places partent vite, je préfère vous prévenir en premier :`
-    : d.pourEnfant
-      ? 'Si votre enfant a envie de recommencer, voici les prochaines dates. Les places partent vite, je préfère vous prévenir en premier :'
-      : 'Envie de recommencer ? Voici les prochaines dates. Je préfère vous prévenir en premier :'
   const corps = `
       <p style="margin:0 0 14px;">Bonjour ${escapeHtml(d.prenom)},</p>
-      <p style="margin:0 0 6px;">C'est Ludivine ! ${intro}</p>
+      <p style="margin:0 0 6px;">C'est Ludivine ! Ça vous dit de recommencer ? Voici les prochaines dates. Les places partent vite, profitez-en !</p>
       ${blocEnfants}${blocAdultes}
       <p style="margin:18px 0 0;">On peut réserver plusieurs dates en un seul paiement. Une question ? Répondez simplement à cet e-mail.</p>`
   return resend.emails.send({
     from: EMAIL_FROM, to: d.email, bcc: ADMIN_EMAIL, replyTo: ADMIN_EMAIL,
-    subject: d.enfants.length ? `Les prochains ateliers pour ${d.enfants[0]}${d.enfants.length > 1 ? ' et compagnie' : ''} 🧵` : 'Les prochaines dates à l’atelier ✨',
+    subject: 'Les prochaines dates à l’atelier ✨',
     html: cadre(d.email, 'On remet ça ? 🧵', 'Les prochaines dates de l’atelier', corps, d.kits),
   })
 }
