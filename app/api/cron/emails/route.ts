@@ -78,14 +78,14 @@ export async function GET(req: Request) {
       const fin = finDepuisDescription(a.date_atelier, a.description)
       const jh = jourEtHeureFr(a.date_atelier, fin)
       return { cle: `a:${a.id}`, annule: !a.actif, debut: a.date_atelier, fin: fin || a.date_atelier,
-        creneau: { titre: a.titre, jour: jh.jour, heure: jh.heure, lieu: a.ville, adresse: a.adresse || adresseParDefaut(a.ville), enfants: [], pourEnfant: true } }
+        creneau: { titre: a.titre, jour: jh.jour, heure: jh.heure, lieu: a.ville, adresse: a.adresse || adresseParDefaut(a.ville), enfants: [] } }
     }
     if (r.session_id) {
       const s = sessionPar.get(r.session_id)
       if (!s || s.statut === 'annule') return null
       const jh = jourEtHeureFr(s.date_debut, s.date_fin)
       return { cle: `s:${s.id}`, annule: false, debut: s.date_debut, fin: s.date_fin || s.date_debut,
-        creneau: { titre: s.titre, jour: jh.jour, heure: jh.heure, lieu: s.lieu || s.ville || '', adresse: s.adresse || ADRESSE_JOURNEES_RETRAITES, enfants: [], pourEnfant: false } }
+        creneau: { titre: s.titre, jour: jh.jour, heure: jh.heure, lieu: s.lieu || s.ville || '', adresse: s.adresse || ADRESSE_JOURNEES_RETRAITES, enfants: [] } }
     }
     return null
   }
@@ -162,12 +162,11 @@ export async function GET(req: Request) {
     try {
       const envie = g.resas.map((r) => /Envie : ([^·]+)/.exec(r.message || '')?.[1]?.trim()).find(Boolean) ?? null
       const kits = await kitsSuggeres(envie).catch(() => [])
-      const creneau = { ...g.ev.creneau, enfants }
       const res = g.type === 'rappel'
-        ? await sendRappelEmail({ email: g.email, prenom: g.prenom, creneau, kits })
+        ? await sendRappelEmail({ email: g.email, prenom: g.prenom, creneau: { ...g.ev.creneau, enfants }, kits })
         : g.type === 'merci'
-          ? await sendMerciEmail({ email: g.email, prenom: g.prenom, creneau, kits })
-          : await sendProchainesEmail({ email: g.email, prenom: g.prenom, enfants, pourEnfant: g.resas.some((r) => Boolean(r.atelier_enfant_id)), enfantsDates, adultesDates, kits })
+          ? await sendMerciEmail({ email: g.email, prenom: g.prenom, kits })
+          : await sendProchainesEmail({ email: g.email, prenom: g.prenom, enfantsDates, adultesDates, kits })
       if ((res as { error?: unknown })?.error) throw new Error(JSON.stringify((res as { error?: unknown }).error))
       const { error } = await db.from('emails_sequence').insert(g.resas.map((r) => ({ reservation_id: r.id, type: g.type, email: g.email })))
       if (error) console.error('[cron/emails] journal:', error.message)
